@@ -1,0 +1,188 @@
+.scroll {
+  overflow-x: auto;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 56px repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  min-width: 640px;
+}
+
+.day {
+  display: grid;
+  grid-row: 1;
+  place-items: center;
+}
+
+.period {
+  display: flex;
+  flex-direction: column;
+  grid-column: 1;
+  align-items: center;
+  justify-content: center;
+}
+
+.empty {
+  border-radius: var(--seed-radius-r2_5);
+  box-shadow: inset 0 0 0 1px var(--seed-color-stroke-neutral-subtle);
+}
+
+.cluster {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cell {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: var(--seed-dimension-x2) var(--seed-dimension-x3);
+  overflow: hidden;
+  border-radius: var(--seed-radius-r2_5);
+  background: var(--seed-color-bg-neutral-weak);
+}
+
+/* 버튼이어도 칸의 모양은 같다. */
+button.cell {
+  border: 0;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cell[data-problem] {
+  color: var(--seed-color-fg-critical-contrast);
+  background: var(--seed-color-bg-critical-weak);
+  box-shadow: inset 0 0 0 2px var(--seed-color-stroke-critical-solid);
+}
+
+.cell[data-target="good"] {
+  background: var(--seed-color-bg-brand-weak);
+  box-shadow: inset 0 0 0 2px var(--seed-color-stroke-brand-solid);
+}
+
+.cell[data-target="good"] > :last-child {
+  color: var(--seed-color-fg-brand-contrast);
+}
+
+.cell[data-target="warn"] {
+  background: var(--seed-color-bg-warning-weak);
+  box-shadow: inset 0 0 0 2px var(--seed-color-stroke-warning-solid);
+}
+
+.cell[data-target="warn"] > :last-child {
+  color: var(--seed-color-fg-warning-contrast);
+}
+
+.cell[data-target="bad"],
+.cell[data-target="none"] {
+  color: var(--seed-color-fg-neutral-muted);
+}
+
+.cell[data-target="none"] {
+  cursor: default;
+}
+
+.cell[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 3px var(--seed-color-stroke-neutral-contrast);
+}
+
+button.cell:focus-visible {
+  outline: 2px solid var(--seed-color-stroke-focus-ring);
+  outline-offset: 2px;
+}
+
+/* 마우스는 아래에 있는 칸이 받는다. */
+.preview {
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: var(--seed-dimension-x2) var(--seed-dimension-x3);
+  overflow: hidden;
+  border-radius: var(--seed-radius-r2_5);
+  pointer-events: none;
+}
+
+.preview[data-role="moving"] {
+  color: var(--seed-color-bg-layer-default);
+  background: var(--seed-color-bg-neutral-inverted);
+  box-shadow: var(--seed-shadow-s3);
+}
+
+.preview[data-role="moving"][data-tone="bad"] {
+  background: var(--seed-color-bg-critical-solid-pressed);
+}
+
+.preview[data-role="partner"] {
+  border: 2px dashed var(--seed-color-stroke-neutral-contrast);
+  background: var(--seed-color-bg-layer-default);
+}
+
+/* 왼쪽 위의 빈 곳만큼 마우스에서 떨어져 보인다. */
+.dragging {
+  position: fixed;
+  top: -1000px;
+  left: 0;
+  padding: 18px 0 0 14px;
+}
+
+.dragging > span {
+  display: block;
+  padding: var(--seed-dimension-x1_5) var(--seed-dimension-x3);
+  border-radius: var(--seed-radius-full);
+  color: var(--seed-color-bg-layer-default);
+  background: var(--seed-color-bg-neutral-inverted);
+}
+
+.preview > span,
+.cell > span,
+.name > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.name {
+  display: flex;
+  gap: var(--seed-dimension-x1);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.name svg {
+  flex-shrink: 0;
+}
+
+.unplaced h3 {
+  margin: var(--seed-dimension-x4) 0 var(--seed-dimension-x1);
+}
+
+.unplaced ul {
+  margin: 0;
+  padding-left: var(--seed-dimension-x5);
+}
+
+.unplaced button {
+  padding: var(--seed-dimension-x1) var(--seed-dimension-x2);
+  border: 0;
+  border-radius: var(--seed-radius-r2);
+  color: inherit;
+  background: none;
+  cursor: pointer;
+}
+
+.unplaced button:focus-visible {
+  outline: 2px solid var(--seed-color-stroke-focus-ring);
+  outline-offset: 2px;
+}
+
+.unplaced button[aria-pressed="true"] {
+  background: var(--seed-color-bg-neutral-weak);
+}

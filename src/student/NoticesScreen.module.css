@@ -1,0 +1,28 @@
+/* 목록과 내용을 따로 스크롤한다. */
+.content {
+  overflow-y: hidden;
+}
+
+.layout {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 340px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: var(--seed-dimension-x4);
+  min-height: 0;
+  align-items: start;
+}
+
+.layout[data-narrow] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.card {
+  box-sizing: border-box;
+  min-width: 0;
+  max-height: 100%;
+  padding: var(--seed-dimension-x5);
+  overflow-y: auto;
+  border-radius: var(--seed-radius-r4);
+  background: var(--seed-color-bg-layer-default);
+}

@@ -1,0 +1,20 @@
+/* 화면에서는 숨기고 인쇄할 때만 쓴다. */
+@media screen {
+  .paper {
+    display: none;
+  }
+}
+
+@media print {
+  .paper > article {
+    break-after: page;
+  }
+
+  .paper > article:last-child {
+    break-after: auto;
+  }
+
+  :global(body:has(> [data-print]) > *:not([data-print])) {
+    display: none;
+  }
+}
