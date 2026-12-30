@@ -1,0 +1,63 @@
+# Uranus School Web
+
+학교 시간표 서비스 Uranus School의 웹입니다. 지금은 서비스 운영자 화면이 있으며, 학생과 교사 화면을 추가할 예정입니다.
+
+## 기술 구성
+
+- Next.js 16 (App Router), React 19, TypeScript
+- Turquoise 디자인 시스템 (`src/design`), SEED 부품 (`@seed-design/react`)
+- 테스트: Vitest, Testing Library
+
+## 구성
+
+| 위치 | 내용 |
+|---|---|
+| `src/app` | 주소별 화면과 `/api` |
+| `src/server` | 웹 서버에서만 쓰는 코드. 로그인 쿠키와 `Uranus-School-Server` 호출 |
+| `src/operator` | 운영자 화면 |
+| `src/components` | 여러 화면이 함께 쓰는 부품 |
+| `src/design` | Turquoise의 스타일과 글꼴. 라이선스는 `public/licenses` |
+
+부품과 스타일은 `Uranus-School-PC`에서 가져와 이 저장소에서 따로 관리합니다.
+
+## 실행
+
+Node.js 24와 pnpm 10이 필요합니다. `Uranus-School-Server`를 먼저 실행합니다.
+
+```powershell
+pnpm install
+pnpm dev
+```
+
+운영자 화면은 <http://localhost:3000/operator>입니다. 다른 화면에서는 이 주소로 연결하지 않습니다.
+
+## 설정
+
+| 환경 변수 | 설명 |
+|---|---|
+| `URANUS_API_URL` | `Uranus-School-Server`의 주소. 개발할 때는 `http://localhost:8080`이 기본이고, 운영할 때는 반드시 정해야 합니다. 브라우저에는 보내지 않습니다. |
+
+## 로그인
+
+- 토큰은 `HttpOnly`, `SameSite=Strict`, `Secure` 쿠키에만 있고 브라우저의 코드는 읽을 수 없습니다. 브라우저는 웹 서버의 `/api`만 호출하고, 웹 서버가 토큰을 붙여 `Uranus-School-Server`에 넘깁니다(`src/server/gateway.ts`).
+- 다른 사이트가 보낸 요청을 막기 위해, 값을 바꾸는 요청에는 `x-uranus: web` 헤더가 있어야 합니다. `src/api.ts`의 `request`가 붙입니다.
+- 갱신 토큰은 한 번만 쓸 수 있습니다. 여러 요청이 함께 와도 갱신은 한 번만 하고, 예전 쿠키로 늦게 온 요청에도 1분 동안 같은 결과를 줍니다. 이 기록은 웹 서버의 메모리에 있으므로, 웹 서버를 여러 대 운영하려면 같은 브라우저의 요청을 같은 서버로 보내야 합니다.
+- 운영자 로그인은 브라우저를 닫으면 끝납니다.
+
+## 보안 헤더
+
+`src/proxy.ts`가 화면마다 새 `nonce`를 만들어 우리가 넣은 스크립트만 실행하게 합니다(CSP). 그래서 화면을 미리 만들어 두지 않고 요청마다 그립니다.
+
+## 검사
+
+```powershell
+pnpm lint
+pnpm typecheck
+pnpm test
+pnpm build
+```
+
+## 디자인
+
+- Turquoise 스타일은 `@seed-design/css` 3.7.1을 고친 것입니다. 부품이 원래 SEED 스타일을 불러오지 않도록 `next.config.ts`에서 비웁니다. `@seed-design` 버전을 올릴 때는 Turquoise 스타일도 같은 버전으로 맞춰야 합니다.
+- 좁은 화면(760px 이하)에서는 목록과 내용을 번갈아 보여줍니다.

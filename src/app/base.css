@@ -1,0 +1,30 @@
+body {
+  margin: 0;
+  color: var(--seed-color-fg-neutral);
+  background: var(--seed-color-bg-layer-default);
+  font-family: var(--font-sans);
+  word-break: keep-all;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--seed-color-stroke-neutral-weak) transparent;
+}
+
+h1,
+p {
+  margin: 0;
+}
+
+.muted {
+  color: var(--seed-color-fg-neutral-muted);
+}
+
+.center {
+  display: flex;
+  flex-direction: column;
+  gap: var(--seed-dimension-x4);
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+}
