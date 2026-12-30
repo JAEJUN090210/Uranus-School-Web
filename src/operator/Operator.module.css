@@ -1,0 +1,230 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: var(--seed-color-bg-layer-basement);
+}
+
+.header {
+  display: flex;
+  gap: var(--seed-dimension-x4);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--seed-dimension-x4) var(--seed-dimension-x6);
+  background: var(--seed-color-bg-layer-default);
+}
+
+.header > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--seed-dimension-x3);
+  align-items: baseline;
+  min-width: 0;
+}
+
+.header button {
+  flex-shrink: 0;
+}
+
+.content {
+  display: grid;
+  grid-template-columns: 360px minmax(0, 1fr);
+  gap: var(--seed-dimension-x5);
+  align-items: start;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: var(--seed-dimension-x6);
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--seed-dimension-x4);
+  min-width: 0;
+  padding: var(--seed-dimension-x5);
+  border-radius: var(--seed-radius-r4);
+  background: var(--seed-color-bg-layer-default);
+}
+
+.card h2,
+.card h3 {
+  margin: 0;
+}
+
+.detail {
+  gap: var(--seed-dimension-x8);
+}
+
+.back {
+  display: none;
+}
+
+/* 휴대폰처럼 좁으면 목록과 고른 학교를 번갈아 보여준다. */
+@media (max-width: 760px) {
+  .header {
+    padding: var(--seed-dimension-x3) var(--seed-dimension-x4);
+  }
+
+  .content {
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--seed-dimension-x4);
+  }
+
+  .detail {
+    gap: var(--seed-dimension-x6);
+  }
+
+  .content[data-picked] > .list,
+  .content:not([data-picked]) > .detail {
+    display: none;
+  }
+
+  .back {
+    display: block;
+    margin: calc(var(--seed-dimension-x2) * -1);
+  }
+}
+
+.title {
+  display: flex;
+  gap: var(--seed-dimension-x3);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.search {
+  gap: var(--seed-dimension-x2);
+}
+
+.items,
+.admins {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: var(--seed-dimension-x3);
+  border: 0;
+  border-radius: var(--seed-radius-r2_5);
+  color: inherit;
+  background: none;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.item:hover {
+  background: var(--seed-color-bg-neutral-weak);
+}
+
+.item[aria-current="true"] {
+  background: var(--seed-color-bg-brand-weak);
+}
+
+.item:focus-visible {
+  outline: 2px solid var(--seed-color-stroke-focus-ring);
+  outline-offset: -2px;
+}
+
+.empty {
+  padding: var(--seed-dimension-x8) 0;
+  color: var(--seed-color-fg-neutral-muted);
+  text-align: center;
+}
+
+.school,
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--seed-dimension-x2);
+}
+
+.school strong {
+  user-select: all;
+}
+
+.admins > li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--seed-dimension-x3);
+  padding: var(--seed-dimension-x4) 0;
+}
+
+.admins > li + li {
+  border-top: 1px solid var(--seed-color-stroke-neutral-subtle);
+}
+
+.admin {
+  display: flex;
+  gap: var(--seed-dimension-x3);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.admin > span:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--seed-dimension-x2);
+  align-items: baseline;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--seed-dimension-x2);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--seed-dimension-x4);
+  max-width: 480px;
+}
+
+.actions {
+  display: flex;
+  gap: var(--seed-dimension-x2);
+}
+
+.actions > :last-child {
+  flex: 1;
+}
+
+.dialog {
+  width: 440px;
+  max-width: calc(100vw - 32px);
+}
+
+.details {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--seed-dimension-x2) var(--seed-dimension-x4);
+  align-items: baseline;
+  margin: 0;
+}
+
+.details dt {
+  color: var(--seed-color-fg-neutral-muted);
+}
+
+.details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* 비밀번호는 비슷한 글자를 헷갈리지 않게 크게 보여준다. */
+.password {
+  font-family: Consolas, Menlo, monospace;
+  font-size: 20px;
+  letter-spacing: 1px;
+  user-select: all;
+}
