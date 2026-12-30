@@ -1,0 +1,36 @@
+.dialog {
+  width: 400px;
+  max-width: calc(100vw - 48px);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--seed-dimension-x4);
+}
+
+.row {
+  display: flex;
+  gap: var(--seed-dimension-x3);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.row > span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.row > button {
+  flex-shrink: 0;
+}
+
+.forget {
+  display: flex;
+  flex-direction: column;
+  gap: var(--seed-dimension-x3);
+  align-items: flex-start;
+  padding-top: var(--seed-dimension-x4);
+  border-top: 1px solid var(--seed-color-stroke-neutral-weak);
+}

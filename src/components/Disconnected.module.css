@@ -1,0 +1,9 @@
+.disconnected {
+  display: flex;
+  gap: var(--seed-dimension-x3);
+  align-items: center;
+}
+
+.disconnected > :first-child {
+  flex: 1;
+}

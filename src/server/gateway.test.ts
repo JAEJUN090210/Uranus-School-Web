@@ -6,6 +6,7 @@ import { POST as logout } from "@/app/api/operator/logout/route";
 import { GET as me } from "@/app/api/operator/me/route";
 import { POST as password } from "@/app/api/operator/password/route";
 import { POST as createSchool, GET as schools } from "@/app/api/operator/schools/[[...path]]/route";
+import { GET as student } from "@/app/api/student/[...path]/route";
 import { OPERATOR, type Tokens } from "./session";
 
 const API = "http://localhost:8080/api/v1";
@@ -208,4 +209,38 @@ test("너무 큰 본문은 넘기지 않는다", async () => {
   const request = ask("/api/operator/schools", { method: "POST", body, session: tokens() });
   expect((await createSchool(request, at())).status).toBe(413);
   expect(calls).toEqual([]);
+});
+
+test("학생의 조회는 학교 코드와 접속한 주소를 함께 넘기고, 정해진 것만 넘긴다", async () => {
+  let headers = new Headers();
+  vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
+    calls.push({ url: url.replace(API, ""), method: "GET", body: undefined, token: null });
+    headers = new Headers(init.headers);
+    return json(404, { code: "SCHOOL_CODE_NOT_FOUND" });
+  });
+  const look = (path: string, query = "") =>
+    student(
+      new NextRequest(`https://uranus.test/api/student/${path}${query}`, {
+        headers: {
+          "x-school-code": "HANB2345",
+          "x-forwarded-for": "203.0.113.7",
+          cookie: "uranus-operator=secret",
+        },
+      }),
+      { params: Promise.resolve({ path: path.split("/") }) },
+    );
+  const response = await look("timetable", "?grade=2&number=1&date=2027-03-08");
+  expect(response.status).toBe(404);
+  expect(await response.json()).toEqual({ code: "SCHOOL_CODE_NOT_FOUND" });
+  expect(calls.map(({ url }) => url)).toEqual([
+    "/student/timetable?grade=2&number=1&date=2027-03-08",
+  ]);
+  expect(Object.fromEntries(headers)).toEqual({
+    "x-school-code": "HANB2345",
+    "x-forwarded-for": "203.0.113.7",
+  });
+
+  expect((await look("news")).status).toBe(404);
+  expect((await look("school/../../operator")).status).toBe(404);
+  expect(calls).toHaveLength(1);
 });

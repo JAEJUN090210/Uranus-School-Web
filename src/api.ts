@@ -5,6 +5,7 @@ export async function request<T>(
   method: "GET" | "POST" | "PUT" | "DELETE",
   path: string,
   body?: unknown,
+  headers: Record<string, string> = {},
 ): Promise<T> {
   let response: Response;
   try {
@@ -13,6 +14,7 @@ export async function request<T>(
       headers: {
         // 다른 사이트의 요청과 구분한다.
         "x-uranus": "web",
+        ...headers,
         ...(body === undefined ? {} : { "content-type": "application/json" }),
       },
       body: body === undefined ? undefined : JSON.stringify(body),

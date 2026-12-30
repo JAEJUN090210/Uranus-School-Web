@@ -1,0 +1,84 @@
+.layout {
+  display: flex;
+  flex-direction: column;
+  /* 휴대폰에서 주소창이 나타나도 아래가 가려지지 않게 한다. */
+  height: 100dvh;
+}
+
+.header {
+  display: flex;
+  gap: var(--seed-dimension-x4);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--seed-dimension-x4) var(--seed-dimension-x5);
+}
+
+.buttons {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--seed-dimension-x2);
+}
+
+.content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--seed-dimension-x4);
+  min-height: 0;
+  padding: var(--seed-dimension-x5);
+  overflow-y: auto;
+  background: var(--seed-color-bg-layer-basement);
+}
+
+.card {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  gap: var(--seed-dimension-x4);
+  padding: var(--seed-dimension-x5);
+  border-radius: var(--seed-radius-r4);
+  background: var(--seed-color-bg-layer-default);
+}
+
+.week {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--seed-dimension-x2) var(--seed-dimension-x4);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.week h2 {
+  margin: 0;
+}
+
+.empty {
+  padding: var(--seed-dimension-x10) 0;
+  color: var(--seed-color-fg-neutral-muted);
+  text-align: center;
+}
+
+.prompt {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--seed-dimension-x3);
+  align-items: center;
+}
+
+.prompt > :first-child {
+  flex: 1;
+}
+
+.prompt > :last-child {
+  flex-shrink: 0;
+}
+
+.count {
+  min-width: 20px;
+  box-sizing: border-box;
+  margin-left: var(--seed-dimension-x1_5);
+  padding: 0 var(--seed-dimension-x1_5);
+  border-radius: var(--seed-radius-full);
+  color: var(--seed-color-bg-layer-default);
+  background: var(--seed-color-bg-neutral-inverted);
+}
