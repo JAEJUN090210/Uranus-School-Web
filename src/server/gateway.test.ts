@@ -7,7 +7,9 @@ import { GET as me } from "@/app/api/operator/me/route";
 import { POST as password } from "@/app/api/operator/password/route";
 import { POST as createSchool, GET as schools } from "@/app/api/operator/schools/[[...path]]/route";
 import { GET as student } from "@/app/api/student/[...path]/route";
-import { OPERATOR, type Tokens } from "./session";
+import { GET as look, DELETE as remove, POST as send } from "@/app/api/teacher/[...path]/route";
+import { POST as teacherLogin } from "@/app/api/teacher/login/route";
+import { OPERATOR, TEACHER, type Tokens } from "./session";
 
 const API = "http://localhost:8080/api/v1";
 const HOUR = 60 * 60 * 1000;
@@ -85,14 +87,18 @@ test("운영할 때는 https에서만 쿠키를 보낸다", async () => {
   vi.stubEnv("NODE_ENV", "production");
   vi.stubEnv("URANUS_API_URL", "http://localhost:8080/");
   answer = () => tokenAnswer("secure");
-  const response = await login(ask("/api/operator/login", { method: "POST", body: {} }));
+  const response = await login(
+    ask("/api/operator/login", { method: "POST", body: { loginId: "operator", password: "p" } }),
+  );
   expect(cookieOf(response)).toContain("Secure");
   vi.unstubAllEnvs();
 });
 
 test("로그인하지 못하면 이유를 넘기고 쿠키를 만들지 않는다", async () => {
   answer = () => json(401, { code: "INVALID_CREDENTIALS" });
-  const response = await login(ask("/api/operator/login", { method: "POST", body: {} }));
+  const response = await login(
+    ask("/api/operator/login", { method: "POST", body: { loginId: "operator", password: "p" } }),
+  );
   expect(response.status).toBe(401);
   expect(await response.json()).toEqual({ code: "INVALID_CREDENTIALS" });
   expect(cookieOf(response)).toBe("");
@@ -243,4 +249,72 @@ test("학생의 조회는 학교 코드와 접속한 주소를 함께 넘기고,
   expect((await look("news")).status).toBe(404);
   expect((await look("school/../../operator")).status).toBe(404);
   expect(calls).toHaveLength(1);
+});
+
+const asTeacher = (path: string, session?: Tokens, method = "GET", body?: unknown) =>
+  new NextRequest(`https://uranus.test/api/teacher/${path}`, {
+    method,
+    headers: {
+      "x-uranus": "web",
+      ...(session && {
+        cookie: `${TEACHER.cookie}=${Buffer.from(JSON.stringify(session)).toString("base64url")}`,
+      }),
+    },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+const MONTH = "Max-Age=2592000";
+
+test("교사는 로그인 유지를 골랐을 때만 30일 동안 유지하고, 토큰을 갱신해도 그대로다", async () => {
+  answer = () => tokenAnswer("teacher");
+  const signIn = (keep?: boolean) =>
+    teacherLogin(
+      asTeacher("login", undefined, "POST", {
+        schoolCode: "HANB2345",
+        loginId: "lee",
+        password: "p",
+        keep,
+      }),
+    );
+  expect(cookieOf(await signIn(true))).toContain(MONTH);
+  expect(cookieOf(await signIn())).not.toContain("Max-Age");
+  expect(calls[0]?.body).toEqual({ schoolCode: "HANB2345", loginId: "lee", password: "p" });
+
+  answer = (path) => (path === "/auth/refresh" ? tokenAnswer("next") : json(200, []));
+  const visit = (keep: boolean) => {
+    const request = asTeacher("swaps", { ...tokens(-1), keep });
+    return look(request, { params: Promise.resolve({ path: ["swaps"] }) });
+  };
+  expect(cookieOf(await visit(true))).toContain(MONTH);
+  const session = cookieOf(await visit(false));
+  expect(session).toContain(TEACHER.cookie);
+  expect(session).not.toContain("Max-Age");
+});
+
+test("학교 코드가 비면 운영자로 로그인되지 않게 보내지 않는다", async () => {
+  const body = { schoolCode: "", loginId: "operator", password: "p" };
+  expect((await teacherLogin(asTeacher("login", undefined, "POST", body))).status).toBe(400);
+  expect(calls).toEqual([]);
+});
+
+test("교사의 요청은 웹에서 쓰는 것만 넘긴다", async () => {
+  answer = () => json(200, {});
+  const session = tokens();
+  const go = async (method: typeof look, path: string, name = "GET") => {
+    const context = { params: Promise.resolve({ path: path.split("/") }) };
+    return (await method(asTeacher(path, session, name), context)).status;
+  };
+  expect(await go(look, "timetable")).toBe(200);
+  expect(await go(send, "swaps/w1/acceptance", "POST")).toBe(200);
+  expect(await go(send, "admin/swaps/w1/approval", "POST")).toBe(200);
+  expect(await go(remove, "notices/n1", "DELETE")).toBe(200);
+  expect(calls.map(({ url }) => url)).toEqual([
+    "/teacher/timetable",
+    "/teacher/swaps/w1/acceptance",
+    "/admin/swaps/w1/approval",
+    "/teacher/notices/n1",
+  ]);
+  for (const path of ["admin/accounts", "admin/terms", "admin/substitutions", "news", "swaps/.."]) {
+    expect(await go(look, path)).toBe(404);
+  }
+  expect(calls).toHaveLength(4);
 });

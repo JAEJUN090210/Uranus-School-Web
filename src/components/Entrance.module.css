@@ -67,9 +67,26 @@
 }
 
 .main {
+  position: relative;
   display: grid;
   place-items: center;
   padding: 48px 32px;
+}
+
+.corner {
+  position: absolute;
+  top: var(--seed-dimension-x5);
+  right: var(--seed-dimension-x6);
+}
+
+.corner a {
+  padding: var(--seed-dimension-x2);
+  color: var(--seed-color-fg-neutral-muted);
+  text-decoration: none;
+}
+
+.corner a:hover {
+  color: var(--seed-color-fg-neutral);
 }
 
 .form {

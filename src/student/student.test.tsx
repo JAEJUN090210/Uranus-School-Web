@@ -1,33 +1,8 @@
 import { act, cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { useSyncExternalStore } from "react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
-/** Next.js처럼 주소가 바뀌면 화면에 알려준다. */
-vi.mock("next/navigation", () => ({
-  useSearchParams: () =>
-    new URLSearchParams(
-      useSyncExternalStore(
-        (listener) => {
-          listeners.add(listener);
-          return () => listeners.delete(listener);
-        },
-        () => window.location.search,
-      ),
-    ),
-}));
-const listeners = new Set<() => void>();
-const tell = () => {
-  for (const listener of listeners) listener();
-};
-for (const name of ["pushState", "replaceState"] as const) {
-  const original = window.history[name].bind(window.history);
-  window.history[name] = (...args) => {
-    original(...args);
-    tell();
-  };
-}
-window.addEventListener("popstate", tell);
+vi.mock("next/navigation", () => import("@/testing/navigation"));
 
 import type { Notice } from "@/shared/notices";
 import type { Lesson, Week } from "@/shared/week";

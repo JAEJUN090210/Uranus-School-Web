@@ -1,0 +1,27 @@
+/* 글을 읽고 쓰는 오른쪽을 넓게 둔다. */
+.layout {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 380px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+  gap: var(--seed-dimension-x5);
+  align-items: start;
+}
+
+@media (max-width: 760px) {
+  .layout {
+    flex: none;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+}
+
+.buttons {
+  display: flex;
+  gap: var(--seed-dimension-x2);
+}
+
+.form {
+  max-width: 720px;
+}

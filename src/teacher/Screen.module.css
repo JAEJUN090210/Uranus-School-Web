@@ -1,0 +1,270 @@
+/* 교사 화면이 함께 쓰는 틀. 좁은 화면에서는 전체를 한 번에 스크롤한다. */
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--seed-dimension-x4);
+  padding: var(--seed-dimension-x5) var(--seed-dimension-x6) var(--seed-dimension-x4);
+}
+
+.title {
+  display: flex;
+  gap: var(--seed-dimension-x4);
+  align-items: center;
+  justify-content: space-between;
+  min-height: 52px;
+}
+
+.content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  gap: var(--seed-dimension-x5);
+  padding: var(--seed-dimension-x6);
+  border-top-left-radius: var(--seed-radius-r5);
+  background: var(--seed-color-bg-layer-basement);
+}
+
+/* 목록과 입력 칸은 따로 스크롤해서, 길어져도 저장 버튼이 늘 보인다. */
+.layout {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+  gap: var(--seed-dimension-x5);
+  align-items: start;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--seed-dimension-x4);
+  box-sizing: border-box;
+  min-width: 0;
+  max-height: 100%;
+  padding: var(--seed-dimension-x5);
+  overflow-y: auto;
+  border-radius: var(--seed-radius-r4);
+  background: var(--seed-color-bg-layer-default);
+}
+
+.card h2 {
+  margin: 0;
+}
+
+.empty {
+  padding: var(--seed-dimension-x10) 0;
+  color: var(--seed-color-fg-neutral-muted);
+  text-align: center;
+}
+
+.table {
+  width: 100%;
+  border-spacing: 0;
+  table-layout: fixed;
+}
+
+.table th,
+.table td {
+  padding: 0 var(--seed-dimension-x3);
+  border-bottom: 1px solid var(--seed-color-stroke-neutral-subtle);
+  text-align: left;
+}
+
+.table thead th {
+  height: 36px;
+  color: var(--seed-color-fg-neutral-muted);
+}
+
+.table tbody td {
+  height: 52px;
+}
+
+.table tr[data-selected] > * {
+  background: var(--seed-color-bg-brand-weak);
+}
+
+.table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.pick {
+  width: 100%;
+  min-height: 52px;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pick:focus-visible {
+  outline: 2px solid var(--seed-color-stroke-focus-ring);
+  outline-offset: 2px;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--seed-dimension-x4);
+}
+
+.actions {
+  position: sticky;
+  bottom: calc(var(--seed-dimension-x5) * -1);
+  display: flex;
+  gap: var(--seed-dimension-x2);
+  margin-bottom: calc(var(--seed-dimension-x5) * -1);
+  padding: var(--seed-dimension-x3) 0 var(--seed-dimension-x5);
+  background: var(--seed-color-bg-layer-default);
+}
+
+.actions > :last-child {
+  flex: 1;
+}
+
+.dialog {
+  width: 440px;
+  max-width: calc(100vw - 64px);
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--seed-dimension-x2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.group legend {
+  margin-bottom: var(--seed-dimension-x2);
+  padding: 0 var(--seed-dimension-x0_5);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--seed-dimension-x1_5);
+  max-height: 160px;
+  overflow-y: auto;
+}
+
+.error {
+  color: var(--seed-color-fg-critical-contrast);
+}
+
+.name {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.back {
+  width: fit-content;
+  max-width: 100%;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0;
+  border: 0;
+  color: var(--seed-color-fg-neutral-muted);
+  background: none;
+  cursor: pointer;
+}
+
+.back:hover {
+  color: var(--seed-color-fg-neutral);
+}
+
+.back:focus-visible {
+  outline: 2px solid var(--seed-color-stroke-focus-ring);
+  outline-offset: 2px;
+}
+
+.name h1 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.views {
+  width: 216px;
+}
+
+.target {
+  display: flex;
+  gap: var(--seed-dimension-x1);
+  align-items: center;
+}
+
+.target > :nth-child(2) {
+  width: 170px;
+}
+
+/* 표가 잘리지 않게 옆 칸을 줄인다. */
+@media (max-width: 1360px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 300px;
+  }
+}
+
+/* 나란히 놓기에 좁으면 위아래로 놓고 전체를 스크롤한다. */
+@media (max-width: 1264px) {
+  .content {
+    overflow-y: auto;
+  }
+
+  .layout {
+    flex: none;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+
+  .card {
+    flex-shrink: 0;
+    max-height: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .header {
+    padding: var(--seed-dimension-x4) var(--seed-dimension-x4) var(--seed-dimension-x3);
+  }
+
+  .title {
+    flex-wrap: wrap;
+    gap: var(--seed-dimension-x2) var(--seed-dimension-x4);
+    min-height: 0;
+  }
+
+  .content {
+    gap: var(--seed-dimension-x4);
+    min-height: auto;
+    overflow-y: visible;
+    padding: var(--seed-dimension-x4);
+    border-radius: 0;
+  }
+
+  .layout {
+    flex: none;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    gap: var(--seed-dimension-x4);
+  }
+
+  .card {
+    max-height: none;
+  }
+
+  .actions {
+    position: static;
+    margin-bottom: 0;
+    padding-bottom: 0;
+  }
+}

@@ -53,17 +53,21 @@ async function relay(response: Response): Promise<NextResponse> {
 }
 
 /** 토큰은 쿠키에만 담고 브라우저에는 비밀번호를 바꿔야 하는지만 알려준다. */
-async function keepTokens(response: Response, realm: Realm): Promise<NextResponse> {
+async function keepTokens(
+  response: Response,
+  realm: Realm,
+  keep: boolean | undefined,
+): Promise<NextResponse> {
   if (!response.ok) return relay(response);
   const body = await response.json();
   const result = NextResponse.json({ mustChangePassword: body.mustChangePassword });
-  writeTokens(result, realm, toTokens(body));
+  writeTokens(result, realm, { ...toTokens(body), keep });
   return result;
 }
 
 const unavailable = () => problem(502, "SERVER_UNAVAILABLE");
 
-/** 로그인해서 토큰을 쿠키에 담는다. fields에 적은 입력만 서버에 보낸다. */
+/** 로그인해서 토큰을 쿠키에 담는다. fields에 적은 입력만 서버에 보낸다. keep이 true이면 로그인을 유지한다. */
 export async function login(request: NextRequest, realm: Realm, fields: string[]) {
   if (!fromOurPage(request)) return problem(403, "FORBIDDEN");
   let input: Record<string, unknown>;
@@ -72,11 +76,12 @@ export async function login(request: NextRequest, realm: Realm, fields: string[]
   } catch {
     return problem(400, "INVALID_REQUEST");
   }
-  const body = JSON.stringify(
-    Object.fromEntries(fields.map((field) => [field, String(input[field] ?? "")])),
-  );
+  const values = fields.map((field) => [field, String(input[field] ?? "")] as const);
+  // 학교 코드가 비면 서버가 운영자의 로그인으로 처리하므로 빈 것은 보내지 않는다.
+  if (values.some(([, value]) => !value)) return problem(400, "INVALID_REQUEST");
+  const body = JSON.stringify(Object.fromEntries(values));
   try {
-    return await keepTokens(await call("/auth/login", "POST", body), realm);
+    return await keepTokens(await call("/auth/login", "POST", body), realm, input.keep === true);
   } catch {
     return unavailable();
   }
@@ -114,7 +119,9 @@ export async function forward(
   try {
     let renewed: Tokens | undefined;
     const renew = async () => {
-      renewed = await refreshTokens((tokens as Tokens).refresh);
+      const { refresh, keep } = tokens as Tokens;
+      const next = await refreshTokens(refresh);
+      renewed = next && { ...next, keep };
       tokens = renewed;
       return renewed;
     };
@@ -125,7 +132,7 @@ export async function forward(
       if (!(await renew())) return expired(realm);
       answer = await call(path, request.method, body, tokens.access);
     }
-    if (options.answersTokens && answer.ok) return keepTokens(answer, realm);
+    if (options.answersTokens && answer.ok) return keepTokens(answer, realm, tokens.keep);
     const response = await relay(answer);
     if (renewed) writeTokens(response, realm, renewed);
     return response;

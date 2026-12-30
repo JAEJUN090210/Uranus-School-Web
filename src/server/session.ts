@@ -8,6 +8,8 @@ export interface Tokens {
   refresh: string;
   /** 액세스 토큰이 끝나는 시각(ms). */
   expiresAt: number;
+  /** 브라우저를 닫아도 로그인을 유지하는지. */
+  keep?: boolean;
 }
 
 /** 로그인하는 사람의 종류. 쿠키를 따로 두어 한 브라우저에서 함께 로그인할 수 있다. */
@@ -15,11 +17,18 @@ export interface Realm {
   cookie: string;
   /** 쿠키를 보내는 주소. */
   path: string;
-  /** 로그인을 유지하는 시간(초). 없으면 브라우저를 닫을 때 끝난다. */
+  /** 로그인 유지를 고르면 유지하는 시간(초). 없으면 늘 브라우저를 닫을 때 끝난다. */
   maxAge?: number;
 }
 
 export const OPERATOR: Realm = { cookie: "uranus-operator", path: "/api/operator" };
+
+/** 교사와 학교 관리자. */
+export const TEACHER: Realm = {
+  cookie: "uranus-teacher",
+  path: "/api/teacher",
+  maxAge: 30 * 24 * 60 * 60,
+};
 
 /** 액세스 토큰이 이만큼 남았으면 미리 갱신한다. */
 const MARGIN = 30 * 1000;
@@ -28,11 +37,13 @@ export function readTokens(request: NextRequest, realm: Realm): Tokens | undefin
   const value = request.cookies.get(realm.cookie)?.value;
   if (!value) return undefined;
   try {
-    const { access, refresh, expiresAt } = JSON.parse(Buffer.from(value, "base64url").toString());
+    const { access, refresh, expiresAt, keep } = JSON.parse(
+      Buffer.from(value, "base64url").toString(),
+    );
     return typeof access === "string" &&
       typeof refresh === "string" &&
       typeof expiresAt === "number"
-      ? { access, refresh, expiresAt }
+      ? { access, refresh, expiresAt, keep: keep === true }
       : undefined;
   } catch {
     return undefined;
@@ -47,7 +58,7 @@ export function writeTokens(response: NextResponse, realm: Realm, tokens: Tokens
     httpOnly: true,
     sameSite: "strict",
     secure: process.env.NODE_ENV === "production",
-    maxAge: tokens ? realm.maxAge : 0,
+    maxAge: tokens ? (tokens.keep ? realm.maxAge : undefined) : 0,
   });
 }
 
