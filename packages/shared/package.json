@@ -1,0 +1,35 @@
+{
+  "name": "@uranus/shared",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./no-styles.cjs": "./no-styles.cjs",
+    "./next": "./next.ts",
+    "./vitest": "./vitest.ts",
+    "./components/*": "./src/components/*.tsx",
+    "./*.css": "./src/*.css",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@karrotmarket/react-monochrome-icon": "^1.40.0",
+    "@seed-design/react": "3.6.2",
+    "@tanstack/react-query": "^5.109.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "jsdom": "^31.3.0",
+    "next": "16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1",
+    "vitest": "^5.1.2"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^7.1.2"
+  }
+}

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <title>Uranus School</title>
+  <rect width="1024" height="1024" rx="224" fill="#40e0d0"/>
+  <g fill="#fff" fill-opacity=".55">
+    <rect x="196" y="196" width="188" height="188" rx="44"/>
+    <rect x="418" y="196" width="188" height="188" rx="44"/>
+    <rect x="196" y="418" width="188" height="188" rx="44"/>
+    <rect x="640" y="418" width="188" height="188" rx="44"/>
+    <rect x="196" y="640" width="188" height="188" rx="44"/>
+    <rect x="418" y="640" width="188" height="188" rx="44"/>
+    <rect x="640" y="640" width="188" height="188" rx="44"/>
+  </g>
+  <rect x="452" y="300" width="250" height="250" rx="56" fill="#032d29" transform="rotate(10 577 425)"/>
+</svg>
