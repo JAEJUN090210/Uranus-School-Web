@@ -7,6 +7,7 @@ vi.mock("next/navigation", () => import("@/testing/navigation"));
 import { type Call, DISCONNECTED, mockApi, Refusal } from "@uranus/shared/testing/api";
 import {
   changeOf,
+  closedDay,
   currentMonday,
   type Day,
   emptyReason,
@@ -425,4 +426,31 @@ test("바뀐 내용을 종이에도 적고, 하지 않는 수업은 여러 교�
     { span: 2, lessons: [{ title: "", lines: ["국어", "10일 2교시로 옮김"] }] },
     null,
   ]);
+});
+
+test("보강과 삭제한 수업을 표시하고, 학생에게는 자세히 적지 않는다", () => {
+  const extra = lesson({ period: 3, makeup: true });
+  const closed = lesson({ closure: { reason: "체육대회" } });
+  const today = day("2027-03-08", { lessons: [extra], removed: [closed] });
+  expect(changeOf(today, extra, "class")).toEqual({ label: "보강", note: "" });
+  expect(changeOf(today, extra, "student")).toEqual({ label: "교체", note: "" });
+  expect(vacancies(today, "teacher")[0]).toMatchObject({
+    title: "국어 1-1",
+    note: "수업 없음 · 체육대회",
+  });
+  const hidden = day("2027-03-08", { removed: [{ ...closed, closure: { reason: null } }] });
+  expect(vacancies(hidden, "student")[0]).toMatchObject({ title: "수업 없음", note: "" });
+  const long = day("2027-03-08", {
+    lessons: [lesson({ period: 2, makeup: true })],
+    removed: [{ ...closed, period: 1, length: 3 }],
+  });
+  expect(
+    vacancies(long, "class").map((item) => [item.lesson.period, item.lesson.length]),
+    "보강이 들어온 교시만 빠진다",
+  ).toEqual([
+    [1, 1],
+    [3, 1],
+  ]);
+  expect(closedDay(today, "class"), "보강이 있는 날").toBeUndefined();
+  expect(closedDay(hidden, "student")).toBe("수업 없음");
 });

@@ -253,6 +253,29 @@ test("창이 좁으면 하루씩 보여주고 요일을 눌러 옮긴다", async
   expect(within(table).getAllByText("수업 없음")).toHaveLength(3);
 });
 
+test("수업이 없는 날과 시간을 알려주되 무엇이 없어졌는지는 적지 않고, 보강은 교체로 표시한다", async () => {
+  narrow = true;
+  const [monday, tuesday] = server.week.days;
+  if (!monday || !tuesday) throw new Error("요일이 없다");
+  const closure = { reason: null };
+  monday.lessons = [{ ...plain, period: 3, length: 1, makeup: true }];
+  monday.removed = [{ ...plain, closure }];
+  tuesday.removed = [
+    { ...plain, closure },
+    { ...moving, closure },
+  ];
+  const user = await setUp();
+  const items = await screen.findAllByRole("listitem");
+  expect(items.map((item) => item.textContent)).toEqual([
+    expect.stringMatching(/^1교시.*수업 없음$/),
+    expect.stringMatching(/^2교시.*수업 없음$/),
+    expect.stringMatching(/^3교시.*국어교체이\*연$/),
+  ]);
+  await user.click(screen.getByRole("tab", { name: "화요일" }));
+  expect(await within(screen.getByRole("main")).findByText("수업 없음")).toBeTruthy();
+  expect(screen.queryAllByRole("listitem")).toHaveLength(0);
+});
+
 test("고른 과목이 반영된 시간표를 인쇄한다", async () => {
   const print = vi.spyOn(window, "print").mockImplementation(() => {});
   const user = await setUp();

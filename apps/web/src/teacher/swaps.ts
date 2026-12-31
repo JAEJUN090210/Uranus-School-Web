@@ -24,6 +24,7 @@ export interface Swap {
 
 export type Problem =
   | "ALREADY_CHANGED"
+  | "PARTLY_CLOSED"
   | "REQUEST_IN_PROGRESS"
   | "PEER_WITHOUT_ACCOUNT"
   | "REQUESTER_BUSY"
@@ -46,6 +47,7 @@ export interface Option {
 /** 칸에 적을 만큼 짧은 이유. */
 export const PROBLEMS: Record<Problem, string> = {
   ALREADY_CHANGED: "이미 바뀐 수업",
+  PARTLY_CLOSED: "일부만 하는 수업",
   REQUEST_IN_PROGRESS: "교체 요청 중",
   PEER_WITHOUT_ACCOUNT: "계정 없는 교사",
   REQUESTER_BUSY: "내 수업과 겹쳐요",

@@ -57,7 +57,7 @@ export function MyTimetable() {
   );
 }
 
-/** 이동수업, 여러 교사가 함께하는 수업, 이미 바뀐 수업, 지났거나 4주가 넘는 수업은 교체할 수 없다. */
+/** 이동수업, 여러 교사가 함께하는 수업, 이미 바뀌었거나 일부를 삭제한 수업, 지났거나 4주가 넘는 수업은 교체할 수 없다. */
 function isSwappable(day: Day, lesson: Lesson): boolean {
   const now = new Date();
   return (
@@ -66,6 +66,7 @@ function isSwappable(day: Day, lesson: Lesson): boolean {
     lesson.sections.length === 1 &&
     lesson.sections[0]?.teachers.length === 1 &&
     !changeOf(day, lesson, "teacher") &&
+    !day.removed?.some((item) => item.closure && item.id === lesson.id) &&
     !isPast(day.date, day.periods[lesson.period - 1]?.startsAt.slice(0, 5) ?? "", now) &&
     day.date <= moveWeek(dateOf(now), SWAP_WEEKS)
   );

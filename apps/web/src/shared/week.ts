@@ -9,7 +9,7 @@ export interface Day {
   publishedAt: string | null;
   periods: { startsAt: string; endsAt: string }[];
   lessons: Lesson[];
-  /** 원래 이 날이지만 하지 않는 수업. 교체로 옮겨 갔거나, 이 교사 대신 다른 교사가 맡았다. */
+  /** 원래 이 날이지만 하지 않는 수업. 교체로 옮겨 갔거나, 삭제했거나, 이 교사 대신 다른 교사가 맡았다. */
   removed?: Lesson[];
 }
 
@@ -19,7 +19,10 @@ export interface Time {
   period: number;
 }
 
-/** 이동수업이면 name에 묶음 이름이 있고 sections가 여러 개일 수 있다. */
+/**
+ * 이동수업이면 name에 묶음 이름이 있고 sections가 여러 개일 수 있다.
+ * 일부 교시만 삭제한 수업은 하는 교시와 하지 않는 교시로 나뉘어 온다.
+ */
 export interface Lesson {
   id: string;
   lessonId: string;
@@ -29,6 +32,10 @@ export interface Lesson {
   classes: string[];
   movedFrom?: Time | null;
   movedTo?: Time | null;
+  /** 빈 시간에 한 번 더 하는 수업. */
+  makeup?: boolean;
+  /** 삭제한 수업. removed에만 있고, 학생에게는 reason이 null이다. */
+  closure?: { reason: string | null } | null;
   sections: Section[];
 }
 
@@ -47,14 +54,16 @@ export interface Week {
   days: Day[];
 }
 
-/** 누구의 시간표인지. 칸에 적는 내용이 달라진다. */
-/** student는 학생이 보는 학급 시간표이다. 무엇이 어떻게 바뀌었는지는 교사에게만 자세히 보여준다. */
+/**
+ * 누구의 시간표인지. 칸에 적는 내용이 달라진다.
+ * student는 학생이 보는 학급 시간표이다. 무엇이 어떻게 바뀌었는지는 교사에게만 자세히 보여준다.
+ */
 export type View = "class" | "teacher" | "room" | "student";
 
 /** 이 컴퓨터의 날짜를 2027-03-08 형식으로 적는다. */
 export const dateOf = (date: Date) => date.toLocaleDateString("sv-SE");
 
-const addDays = (date: string, days: number) => {
+export const addDays = (date: string, days: number) => {
   const [year = 0, month = 1, day = 1] = date.split("-").map(Number);
   return dateOf(new Date(year, month - 1, day + days));
 };
@@ -114,7 +123,7 @@ function timeLabel({ date, period }: Time, from: string): string {
 }
 
 export interface Change {
-  label: "대강" | "교체" | "교체·대강";
+  label: "대강" | "교체" | "교체·대강" | "보강";
   /** 바뀌기 전의 내용. 알려줄 것이 없으면 비어 있다. */
   note: string;
 }
@@ -122,8 +131,9 @@ export interface Change {
 /** 이 날만 바뀐 수업이면 무엇이 바뀌었는지. */
 export function changeOf(day: Day, lesson: Lesson, view: View): Change | undefined {
   const substituted = lesson.sections.filter((section) => section.originalTeachers);
-  if (!lesson.movedFrom && substituted.length === 0) return undefined;
+  if (!lesson.makeup && !lesson.movedFrom && substituted.length === 0) return undefined;
   if (view === "student") return { label: "교체", note: "" };
+  if (lesson.makeup) return { label: "보강", note: "" };
   const notes: string[] = [];
   if (lesson.movedFrom) {
     // 학급에서는 그 자리에 있던 수업이, 교사와 교실에서는 언제 하던 수업인지가 궁금하다.
@@ -146,22 +156,57 @@ export function changeOf(day: Day, lesson: Lesson, view: View): Change | undefin
   };
 }
 
+const NO_LESSON = "수업 없음";
+
+/** 삭제해서 하지 않는 수업에 적을 말. 이유는 교사에게만 보여준다. */
+const closedText = (lessons: Lesson[]) =>
+  [NO_LESSON, unique(lessons.map((lesson) => lesson.closure?.reason ?? null))]
+    .filter(Boolean)
+    .join(" · ");
+
+/**
+ * 그 학급의 수업을 모두 삭제한 날에 적을 말. 아니면 undefined이다.
+ * 교사와 교실은 원래 수업이 적은 날이 많아서 수업마다 적는다.
+ */
+export function closedDay(day: Day, view: View): string | undefined {
+  const removed = day.removed ?? [];
+  const closed =
+    (view === "class" || view === "student") &&
+    day.lessons.length === 0 &&
+    removed.length > 0 &&
+    removed.every((lesson) => lesson.closure);
+  return closed ? closedText(removed) : undefined;
+}
+
+/** 하지 않는 수업의 교시 가운데 다른 수업이 들어오지 않아 비어 있는 부분. */
+function freeParts(lesson: Lesson, lessons: Lesson[]): Lesson[] {
+  const parts: Lesson[] = [];
+  for (let period = lesson.period; period < lesson.period + lesson.length; period++) {
+    if (lessons.some((other) => covers(other, period))) continue;
+    const last = parts.at(-1);
+    if (last && last.period + last.length === period) last.length += 1;
+    else parts.push({ ...lesson, period, length: 1 });
+  }
+  return parts;
+}
+
 /** 하지 않게 되어 비어 있는 자리. 그 자리에 다른 수업이 있으면 빠진다. */
 export function vacancies(day: Day, view: View): { lesson: Lesson; title: string; note: string }[] {
   return (day.removed ?? [])
-    .filter((lesson) => !day.lessons.some((other) => overlaps(other, lesson)))
-    .map((lesson) => ({
-      lesson,
-      title: [textOf(lesson, view).title, view === "teacher" && lesson.classes.join(", ")]
+    .flatMap((lesson) => freeParts(lesson, day.lessons))
+    .map((lesson) => {
+      // 학생에게는 무엇이 왜 없어졌는지 적지 않는다.
+      if (lesson.closure && view === "student") return { lesson, title: NO_LESSON, note: "" };
+      const title = [textOf(lesson, view).title, view === "teacher" && lesson.classes.join(", ")]
         .filter(Boolean)
-        .join(" "),
-      note:
-        view === "student"
-          ? "교체"
-          : lesson.movedTo
-            ? `${timeLabel(lesson.movedTo, day.date)}로 옮김`
-            : `${unique(lesson.sections.flatMap((section) => section.teachers))} 대강`,
-    }));
+        .join(" ");
+      if (lesson.closure) return { lesson, title, note: closedText([lesson]) };
+      if (view === "student") return { lesson, title, note: "교체" };
+      const note = lesson.movedTo
+        ? `${timeLabel(lesson.movedTo, day.date)}로 옮김`
+        : `${unique(lesson.sections.flatMap((section) => section.teachers))} 대강`;
+      return { lesson, title, note };
+    });
 }
 
 /** 시간표가 없는 날의 이유. 시간표가 있으면 undefined이다. */
@@ -190,6 +235,11 @@ export function sheetOf(week: Week, view: View, title: string): WeekSheet {
         startsAt: times.startsAt.slice(0, 5),
         days: DAYS.map((_, order) => {
           const today = week.days[order];
+          const closed = today && closedDay(today, view);
+          if (closed) {
+            if (period > 1) return period > today.periods.length ? { span: 1, lessons: [] } : null;
+            return { span: today.periods.length, lessons: [{ title: "", lines: [closed] }] };
+          }
           const lessons = today?.lessons ?? [];
           const starting = lessons.filter((lesson) => lesson.period === period);
           if (starting.length > 0) {
@@ -210,7 +260,7 @@ export function sheetOf(week: Week, view: View, title: string): WeekSheet {
           if (gone) {
             return {
               span: gone.lesson.length,
-              lessons: [{ title: "", lines: [gone.title, gone.note] }],
+              lessons: [{ title: "", lines: [gone.title, gone.note].filter(Boolean) }],
             };
           }
           const continued = [...lessons, ...vacant.map(({ lesson }) => lesson)].some(
