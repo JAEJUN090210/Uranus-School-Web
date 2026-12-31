@@ -5,6 +5,7 @@ import { useState } from "react";
 import { DAYS } from "@/shared/days";
 import {
   changeOf,
+  closedDay,
   covers,
   type Day,
   dateOf,
@@ -37,6 +38,7 @@ export function DayList(props: {
   if (!day) return null;
   const weekday = DAYS[week.days.indexOf(day)];
   const reason = emptyReason(day);
+  const empty = reason ? `${reason}.` : closedDay(day, view);
   const vacant = vacancies(day, view);
   // 이어서 하는 수업은 첫 교시에 한 번만 적는다.
   const rows = day.periods.flatMap((times, index) => {
@@ -74,8 +76,8 @@ export function DayList(props: {
           ))}
         </ChipTabs.List>
       </ChipTabs.Root>
-      {reason ? (
-        <p className={`t5Regular muted ${styles.empty}`}>{reason}.</p>
+      {empty ? (
+        <p className={`t5Regular muted ${styles.empty}`}>{empty}</p>
       ) : (
         <ol className={styles.list}>
           {rows.map(({ period, length, lesson, time }) => {
@@ -121,11 +123,7 @@ export function DayList(props: {
                   ) : (
                     <>
                       <span className="t5Regular muted">수업 없음</span>
-                      {gone && (
-                        <span className="t3Regular muted">
-                          {gone.title} {gone.note}
-                        </span>
-                      )}
+                      {gone && <GoneText vacancy={gone} />}
                     </>
                   )}
                 </span>
@@ -135,5 +133,16 @@ export function DayList(props: {
         </ol>
       )}
     </>
+  );
+}
+
+/** 원래 있던 수업과 하지 않는 이유. 학생에게는 삭제한 수업을 더 적지 않는다. */
+function GoneText({ vacancy }: { vacancy: ReturnType<typeof vacancies>[number] }) {
+  const { lesson, title, note } = vacancy;
+  if (lesson.closure && !lesson.closure.reason) return null;
+  return (
+    <span className="t3Regular muted">
+      {lesson.closure ? `${title} · ${lesson.closure.reason}` : `${title} ${note}`}
+    </span>
   );
 }
