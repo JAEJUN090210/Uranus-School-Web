@@ -26,6 +26,31 @@
   flex-shrink: 0;
 }
 
+.menus {
+  display: flex;
+  flex: 1;
+  gap: var(--seed-dimension-x1);
+}
+
+.menus button {
+  padding: var(--seed-dimension-x2) var(--seed-dimension-x3);
+  border: 0;
+  border-radius: var(--seed-radius-r2_5);
+  color: var(--seed-color-fg-neutral-muted);
+  background: none;
+  cursor: pointer;
+}
+
+.menus button[aria-current="page"] {
+  color: var(--seed-color-fg-brand-contrast);
+  background: var(--seed-color-bg-brand-weak);
+}
+
+.menus button:focus-visible {
+  outline: 2px solid var(--seed-color-stroke-focus-ring);
+  outline-offset: 2px;
+}
+
 .content {
   display: grid;
   grid-template-columns: 360px minmax(0, 1fr);
@@ -48,6 +73,7 @@
   background: var(--seed-color-bg-layer-default);
 }
 
+.card h1,
 .card h2,
 .card h3 {
   margin: 0;
@@ -64,7 +90,14 @@
 /* 휴대폰처럼 좁으면 목록과 고른 학교를 번갈아 보여준다. */
 @media (max-width: 760px) {
   .header {
+    flex-wrap: wrap;
+    gap: var(--seed-dimension-x2) var(--seed-dimension-x4);
     padding: var(--seed-dimension-x3) var(--seed-dimension-x4);
+  }
+
+  .menus {
+    order: 1;
+    flex-basis: 100%;
   }
 
   .content {

@@ -1,6 +1,7 @@
+import type { ApiKey } from "@uranus/shared/apiKeys";
 import { Notice } from "@uranus/shared/components/Notice";
 import { useState } from "react";
-import { type ApiKey, type Day, messageOf, useUsage } from "@/portal/data";
+import { type Day, messageOf, useUsage } from "@/portal/data";
 import styles from "./Usage.module.css";
 
 const PER_DAY = 10_000;

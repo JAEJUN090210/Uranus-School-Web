@@ -1,8 +1,9 @@
 import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import type { ApiKey } from "@uranus/shared/apiKeys";
 import { type Call, mockApi, Refusal } from "@uranus/shared/testing/api";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import type { ApiKey, Me } from "@/portal/data";
+import type { Me } from "@/portal/data";
 import { Header } from "@/portal/Header";
 import { Providers } from "@/portal/Providers";
 import { Keys } from "./Keys";
@@ -12,6 +13,7 @@ vi.mock("next/navigation", () => import("@/testing/navigation"));
 const KEY: ApiKey = {
   id: "k1",
   name: "우리 반 위젯",
+  developer: { id: "d1", githubLogin: "kim-dev", name: "김개발" },
   hint: "abcd",
   school: { id: "s1", name: "한빛고" },
   permissions: [],

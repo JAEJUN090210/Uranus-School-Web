@@ -5,19 +5,19 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 /** 주소에 적힌 학교. */
 let search = "";
-let notify = () => {};
+const listeners = new Set<() => void>();
 vi.mock("next/navigation", () => ({
   useRouter: () => ({
     push: (url: string) => {
       search = url.split("?")[1] ?? "";
-      notify();
+      for (const listener of listeners) listener();
     },
   }),
   useSearchParams: () => {
     const value = useSyncExternalStore(
       (listener) => {
-        notify = listener;
-        return () => {};
+        listeners.add(listener);
+        return () => listeners.delete(listener);
       },
       () => search,
     );
@@ -202,4 +202,98 @@ test("쓰는 도중 로그인이 끝나면 다시 로그인하게 하고, 연결
   respond["GET /me"] = () => [200, { id: "o", name: "운영", mustChangePassword: false }];
   await user.click(await button("다시 연결하기"));
   expect(await screen.findByRole("heading", { name: "학교" })).toBeTruthy();
+});
+
+const KEY = {
+  id: "k1",
+  name: "시간표 위젯",
+  hint: "abcd",
+  developer: { id: "d1", githubLogin: "kim-dev", name: "김개발" },
+  school: { id: "s1", name: "한빛고등학교" },
+  permissions: ["TIMETABLES"],
+  request: null,
+  calls: { today: 40, recent: 1234 },
+  schoolStop: null,
+  operatorStop: null as { at: string; reason: string } | null,
+  createdAt: "2026-12-31T00:00:00Z",
+};
+const DEVELOPER = {
+  id: "d1",
+  githubLogin: "kim-dev",
+  name: "김개발",
+  block: null as { at: string; reason: string } | null,
+  createdAt: "2026-12-31T00:00:00Z",
+};
+
+test("개발자를 이름, 아이디, 학교로 찾고 키와 호출 수를 본다", async () => {
+  respond["GET /developers"] = () => [
+    200,
+    [
+      { developer: DEVELOPER, keys: [KEY] },
+      { developer: { ...DEVELOPER, id: "d2", githubLogin: "lee", name: "이개발" }, keys: [] },
+    ],
+  ];
+  const user = show();
+  await user.click(await button("개발자"));
+  await button(/이개발/);
+  await user.type(await field("개발자 찾기"), "한빛");
+  expect(screen.queryByRole("button", { name: /이개발/ })).toBeNull();
+  await user.click(await button(/김개발.*키 1개 · 오늘 40번/));
+
+  expect(await screen.findByText("시간표 위젯")).toBeTruthy();
+  expect(screen.getByText("오늘 40번, 최근 30일 1,234번")).toBeTruthy();
+  expect(screen.getByText("교사·교실 시간표")).toBeTruthy();
+  await user.click(await button("학교"));
+  expect(await button(/한빛고등학교/)).toBeTruthy();
+});
+
+test("이유를 꼭 적어 키를 중지하고 개발자를 제한한 뒤 다시 푼다", async () => {
+  let developer = DEVELOPER;
+  let key = KEY;
+  const stop = (reason: string) => ({ at: "2026-12-31T00:00:00Z", reason });
+  respond["GET /developers"] = () => [200, [{ developer, keys: [key] }]];
+  respond["POST /api-keys/k1/stop"] = ({ reason }: { reason: string }) => {
+    key = { ...key, operatorStop: stop(reason) };
+    return [200, key];
+  };
+  respond["DELETE /api-keys/k1/stop"] = () => {
+    key = { ...key, operatorStop: null };
+    return [200, key];
+  };
+  respond["POST /developers/d1/block"] = ({ reason }: { reason: string }) => {
+    developer = { ...developer, block: stop(reason) };
+    return [200, developer];
+  };
+  respond["DELETE /developers/d1/block"] = () => {
+    developer = { ...developer, block: null };
+    return [200, developer];
+  };
+  search = "menu=developers&developer=d1";
+  const user = show();
+
+  await user.click(await button("시간표 위젯 키 중지"));
+  const dialog = within(await screen.findByRole("dialog"));
+  await user.click(dialog.getByRole("button", { name: "중지하기" }));
+  expect(dialog.getByText("이유를 입력해 주세요.")).toBeTruthy();
+  expect(calls).toEqual([]);
+  await user.type(dialog.getByLabelText("이유"), "너무 자주 불러요");
+  await user.click(dialog.getByRole("button", { name: "중지하기" }));
+  expect(await screen.findByText("운영자가 중지")).toBeTruthy();
+  expect(screen.getByText("너무 자주 불러요")).toBeTruthy();
+  await user.click(await button("시간표 위젯 다시 사용"));
+  await button("시간표 위젯 키 중지");
+
+  await user.click(await button("개발자 제한"));
+  await user.type(await field("이유"), "자료를 공개했어요");
+  await user.click(await button("제한하기"));
+  expect(await screen.findByText(/이유: 자료를 공개했어요/)).toBeTruthy();
+  expect(screen.getByText("운영자가 중지"), "제한하면 키도 막힌다").toBeTruthy();
+  await user.click(await button("제한 풀기"));
+  await button("개발자 제한");
+  expect(calls.map(([method, path]) => `${method} ${path}`)).toEqual([
+    "POST /api-keys/k1/stop",
+    "DELETE /api-keys/k1/stop",
+    "POST /developers/d1/block",
+    "DELETE /developers/d1/block",
+  ]);
 });

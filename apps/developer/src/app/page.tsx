@@ -1,5 +1,5 @@
+import { ALL_PERMISSIONS, PERMISSIONS } from "@uranus/shared/apiKeys";
 import { ENDPOINTS, exampleOf } from "@/docs/endpoints";
-import { ALL_PERMISSIONS, PERMISSIONS } from "@/docs/permissions";
 import { Code } from "@/portal/Code";
 import { LinkButton } from "@/portal/ui";
 import { publicApiUrl } from "@/server/config";

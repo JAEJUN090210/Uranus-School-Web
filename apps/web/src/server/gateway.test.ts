@@ -309,14 +309,20 @@ test("교사의 요청은 웹에서 쓰는 것만 넘긴다", async () => {
   expect(await go(send, "swaps/w1/acceptance", "POST")).toBe(200);
   expect(await go(send, "admin/swaps/w1/approval", "POST")).toBe(200);
   expect(await go(remove, "notices/n1", "DELETE")).toBe(200);
+  expect(await go(look, "admin/api-keys")).toBe(200);
+  expect(await go(send, "admin/api-key-requests/r1/approval", "POST")).toBe(200);
+  expect(await go(remove, "admin/api-keys/k1/stop", "DELETE")).toBe(200);
   expect(calls.map(({ url }) => url)).toEqual([
     "/teacher/timetable",
     "/teacher/swaps/w1/acceptance",
     "/admin/swaps/w1/approval",
     "/teacher/notices/n1",
+    "/admin/api-keys",
+    "/admin/api-key-requests/r1/approval",
+    "/admin/api-keys/k1/stop",
   ]);
   for (const path of ["admin/accounts", "admin/terms", "admin/substitutions", "news", "swaps/.."]) {
     expect(await go(look, path)).toBe(404);
   }
-  expect(calls).toHaveLength(4);
+  expect(calls).toHaveLength(7);
 });

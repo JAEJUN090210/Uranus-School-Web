@@ -7,7 +7,7 @@ import { useToast } from "@uranus/shared/components/Toast";
 import { fieldErrorsOf, messageOf } from "@uranus/shared/errors";
 import { useRouter, useSearchParams } from "next/navigation";
 import { type FormEvent, useState } from "react";
-import { createSchool, type Me, useSchools } from "./data";
+import { createSchool, useSchools } from "./data";
 import styles from "./Operator.module.css";
 import { SchoolDetail } from "./SchoolDetail";
 
@@ -15,7 +15,7 @@ const NEW = "new";
 const compact = (text: string) => text.replace(/\s+/g, "").toLowerCase();
 
 /** 학교 목록과 고른 학교. 고른 학교를 주소에 적어 뒤로 가기로 돌아올 수 있다. */
-export function Schools({ me, onLogout }: { me: Me; onLogout: () => void }) {
+export function Schools() {
   const router = useRouter();
   const picked = useSearchParams().get("school") ?? undefined;
   const open = (school?: string) =>
@@ -30,72 +30,61 @@ export function Schools({ me, onLogout }: { me: Me; onLogout: () => void }) {
   const selected = schools.data?.find((school) => school.id === picked);
 
   return (
-    <div className={styles.page}>
-      <header className={styles.header}>
-        <div>
-          <strong className="t7Bold">Uranus School</strong>
-          <span className="t4Regular muted">{me.name}</span>
+    <main className={styles.content} data-picked={picked ? "" : undefined}>
+      <section className={`${styles.card} ${styles.list}`} aria-label="학교 목록">
+        <div className={styles.title}>
+          <h1 className="screenTitle">학교</h1>
+          <ActionButton variant="neutralWeak" size="medium" onClick={() => open(NEW)}>
+            학교 등록
+          </ActionButton>
         </div>
-        <ActionButton variant="neutralWeak" size="small" onClick={onLogout}>
-          로그아웃
-        </ActionButton>
-      </header>
-      <main className={styles.content} data-picked={picked ? "" : undefined}>
-        <section className={`${styles.card} ${styles.list}`} aria-label="학교 목록">
-          <div className={styles.title}>
-            <h1 className="screenTitle">학교</h1>
-            <ActionButton variant="neutralWeak" size="medium" onClick={() => open(NEW)}>
-              학교 등록
-            </ActionButton>
-          </div>
-          {schools.error ? <Notice tone="critical">{messageOf(schools.error)}</Notice> : null}
-          {sorted && sorted.length > 0 && (
-            <SearchInput.Root value={search} onValueChange={setSearch} className={styles.search}>
-              <PrefixIcon svg={<IconMagnifyingglassLine />} />
-              <SearchInput.Input aria-label="학교 찾기" placeholder="이름이나 코드로 찾기" />
-            </SearchInput.Root>
-          )}
-          {sorted?.length === 0 && (
-            <p className={`t5Regular ${styles.empty}`}>아직 등록한 학교가 없어요.</p>
-          )}
-          {sorted && sorted.length > 0 && shown?.length === 0 && (
-            <p className={`t5Regular ${styles.empty}`}>찾는 학교가 없어요.</p>
-          )}
-          <ul className={styles.items}>
-            {shown?.map((school) => (
-              <li key={school.id}>
-                <button
-                  type="button"
-                  className={styles.item}
-                  aria-current={school.id === picked ? "true" : undefined}
-                  onClick={() => open(school.id)}
-                >
-                  <span className="t5Bold">{school.name}</span>
-                  <span className="t3Regular muted">학교 코드 {school.code}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
-        <section className={`${styles.card} ${styles.detail}`} aria-label="학교 관리">
-          <div className={styles.back}>
-            <ActionButton variant="ghost" size="small" onClick={() => open()}>
-              학교 목록으로
-            </ActionButton>
-          </div>
-          {picked === NEW && <SchoolForm onCreated={open} onCancel={() => open()} />}
-          {selected && <SchoolDetail key={selected.id} school={selected} />}
-          {picked && picked !== NEW && schools.data && !selected && (
-            <p className={`t5Regular ${styles.empty}`}>없는 학교예요. 목록에서 다시 골라 주세요.</p>
-          )}
-          {!picked && (
-            <p className={`t5Regular ${styles.empty}`}>
-              학교를 고르면 학교 관리자 계정을 발급하고 관리할 수 있어요.
-            </p>
-          )}
-        </section>
-      </main>
-    </div>
+        {schools.error ? <Notice tone="critical">{messageOf(schools.error)}</Notice> : null}
+        {sorted && sorted.length > 0 && (
+          <SearchInput.Root value={search} onValueChange={setSearch} className={styles.search}>
+            <PrefixIcon svg={<IconMagnifyingglassLine />} />
+            <SearchInput.Input aria-label="학교 찾기" placeholder="이름이나 코드로 찾기" />
+          </SearchInput.Root>
+        )}
+        {sorted?.length === 0 && (
+          <p className={`t5Regular ${styles.empty}`}>아직 등록한 학교가 없어요.</p>
+        )}
+        {sorted && sorted.length > 0 && shown?.length === 0 && (
+          <p className={`t5Regular ${styles.empty}`}>찾는 학교가 없어요.</p>
+        )}
+        <ul className={styles.items}>
+          {shown?.map((school) => (
+            <li key={school.id}>
+              <button
+                type="button"
+                className={styles.item}
+                aria-current={school.id === picked ? "true" : undefined}
+                onClick={() => open(school.id)}
+              >
+                <span className="t5Bold">{school.name}</span>
+                <span className="t3Regular muted">학교 코드 {school.code}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section className={`${styles.card} ${styles.detail}`} aria-label="학교 관리">
+        <div className={styles.back}>
+          <ActionButton variant="ghost" size="small" onClick={() => open()}>
+            학교 목록으로
+          </ActionButton>
+        </div>
+        {picked === NEW && <SchoolForm onCreated={open} onCancel={() => open()} />}
+        {selected && <SchoolDetail key={selected.id} school={selected} />}
+        {picked && picked !== NEW && schools.data && !selected && (
+          <p className={`t5Regular ${styles.empty}`}>없는 학교예요. 목록에서 다시 골라 주세요.</p>
+        )}
+        {!picked && (
+          <p className={`t5Regular ${styles.empty}`}>
+            학교를 고르면 학교 관리자 계정을 발급하고 관리할 수 있어요.
+          </p>
+        )}
+      </section>
+    </main>
   );
 }
 

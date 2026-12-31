@@ -3,7 +3,9 @@
 import { Account } from "@uranus/shared/components/Account";
 import { useSearchParams } from "next/navigation";
 import { navigate } from "@/shared/navigate";
+import { ApiKeys } from "./ApiKeys";
 import { useDirectory } from "./data";
+import { usePendingKeys } from "./keyRequests";
 import { Login } from "./Login";
 import { MyTimetable } from "./MyTimetable";
 import { type Me, MeContext, useIsAdmin } from "./me";
@@ -33,7 +35,13 @@ function Teacher({ onLogout }: { onLogout: () => void }) {
   const teacherId = useDirectory().data?.teacherId;
   const teaching = !admin || !!teacherId;
   // 수업을 맡지 않은 관리자는 자신의 시간표가 없다.
-  const menus: Menu[] = [...(teaching ? (["mine"] as const) : []), "school", "swap", "notice"];
+  const menus: Menu[] = [
+    ...(teaching ? (["mine"] as const) : []),
+    "school",
+    "swap",
+    "notice",
+    ...(admin ? (["api"] as const) : []),
+  ];
   const asked = useSearchParams().get("menu");
   const menu = menus.find((item) => item === asked) ?? (admin ? "school" : "mine");
   return (
@@ -43,6 +51,7 @@ function Teacher({ onLogout }: { onLogout: () => void }) {
       counts={{
         swap: [useAwaiting(), "답할 요청"],
         notice: [useUnreadNotices(), "읽지 않은 공지"],
+        api: [usePendingKeys(), "승인할 신청"],
       }}
       onOpen={(next) => navigate("/teacher", { menu: next })}
       onLogout={onLogout}
@@ -51,6 +60,7 @@ function Teacher({ onLogout }: { onLogout: () => void }) {
       {menu === "school" && <SchoolTimetable />}
       {menu === "swap" && <Swaps />}
       {menu === "notice" && <NoticeScreen />}
+      {menu === "api" && <ApiKeys />}
     </Shell>
   );
 }

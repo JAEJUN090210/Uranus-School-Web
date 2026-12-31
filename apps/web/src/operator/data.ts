@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { request } from "@uranus/shared/api";
+import type { ApiKey, Stop } from "@uranus/shared/apiKeys";
 
 export interface Me {
   id: string;
@@ -64,3 +65,33 @@ export const loginIdError = (loginId: string) =>
   /^[A-Za-z0-9._-]{4,30}$/.test(loginId)
     ? undefined
     : "영문, 숫자, 점, 밑줄, 하이픈으로 4~30자를 써 주세요.";
+
+/** GitHub으로 가입한 외부 개발자. */
+export interface Developer {
+  id: string;
+  githubLogin: string;
+  name: string;
+  /** 제한하지 않았으면 null이다. */
+  block: Stop | null;
+  createdAt: string;
+}
+
+export interface DeveloperWithKeys {
+  developer: Developer;
+  keys: ApiKey[];
+}
+
+const DEVELOPERS = "/operator/developers";
+
+export const useDevelopers = () => useList<DeveloperWithKeys>(DEVELOPERS);
+
+export const blockDeveloper = (id: string, reason: string) =>
+  request<Developer>("POST", `${DEVELOPERS}/${id}/block`, { reason });
+
+export const unblockDeveloper = (id: string) =>
+  request<Developer>("DELETE", `${DEVELOPERS}/${id}/block`);
+
+export const stopKey = (id: string, reason: string) =>
+  request<ApiKey>("POST", `/operator/api-keys/${id}/stop`, { reason });
+
+export const resumeKey = (id: string) => request<ApiKey>("DELETE", `/operator/api-keys/${id}/stop`);

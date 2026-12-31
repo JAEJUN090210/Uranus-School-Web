@@ -1,0 +1,4 @@
+.dialog {
+  width: 440px;
+  max-width: calc(100vw - 64px);
+}
