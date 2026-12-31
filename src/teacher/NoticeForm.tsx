@@ -80,8 +80,9 @@ export function NoticeForm(props: {
     <form className={`${screen.form} ${styles.form}`} onSubmit={submit} noValidate>
       <h2 className="t6Bold">{notice ? "공지 고치기" : "공지 쓰기"}</h2>
       <p className="t4Regular muted">
-        학교 코드를 아는 사람은 누구나 볼 수 있어요. 학생의 이름이나 연락처 같은 개인정보는 쓰지
-        마세요.
+        학교 코드를 아는 사람은 누구나 볼 수 있어요.
+        <br />
+        학생의 이름이나 연락처 같은 개인정보는 쓰지 마세요.
       </p>
       <fieldset className={screen.group}>
         <legend className="t5Medium">대상</legend>

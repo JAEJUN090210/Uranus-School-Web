@@ -123,7 +123,6 @@ function SchoolForm(props: { onCreated: (id: string) => void; onCancel: () => vo
       <h2 className="t7Bold">학교 등록</h2>
       <FormField
         label="학교 이름"
-        description="등록하면 학교 코드가 저절로 만들어져요."
         error={checked && !name.trim() ? "학교 이름을 입력해 주세요." : fieldError}
         value={name}
         onValueChange={(value) => {

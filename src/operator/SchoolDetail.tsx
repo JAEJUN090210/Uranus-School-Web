@@ -149,6 +149,7 @@ function AdminRow(props: { school: School; admin: Admin; onIssued: (issued: Issu
           }
           confirm={asking === "reset" ? "초기화하기" : "중지하기"}
           cancel="취소"
+          width={312}
           pending={pending}
           onConfirm={() => (asking === "reset" ? reset.mutate() : change.mutate(false))}
           onCancel={close}

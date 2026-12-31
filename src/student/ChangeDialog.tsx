@@ -51,7 +51,9 @@ export function ChangeDialog(props: {
               <Row label="학교" value={profile.school} onClick={props.onChangeSchool} />
               <div className={styles.forget}>
                 <p className="t4Regular muted">
-                  함께 쓰는 컴퓨터라면 다 본 뒤에 지워 주세요. 학교 코드와 고른 과목이 지워져요.
+                  함께 쓰는 컴퓨터라면 다 본 뒤에 지워 주세요.
+                  <br />
+                  학교 코드와 고른 과목이 지워져요.
                 </p>
                 <ActionButton variant="neutralWeak" size="small" onClick={props.onForget}>
                   이 브라우저에서 지우기

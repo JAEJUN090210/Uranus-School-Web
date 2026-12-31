@@ -11,6 +11,8 @@ interface Props {
   /** 지우거나 되돌릴 수 없는 일이면 critical(기본), 아니면 neutral. */
   tone?: "critical" | "neutral";
   pending?: boolean;
+  /** 글이 길 때 넓히는 너비(px). */
+  width?: number;
   /** 없으면 확인 버튼을 숨긴다. */
   onConfirm?: () => void;
   onCancel: () => void;
@@ -23,7 +25,7 @@ export function ConfirmDialog(props: Props) {
       <Portal>
         <AlertDialog.Positioner>
           <AlertDialog.Backdrop />
-          <AlertDialog.Content>
+          <AlertDialog.Content style={props.width ? { maxWidth: props.width } : undefined}>
             <AlertDialog.Header>
               <AlertDialog.Title>{props.title}</AlertDialog.Title>
               <AlertDialog.Description asChild>
