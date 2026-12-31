@@ -63,6 +63,20 @@ pnpm dev:developer   # 개발자 포털
 
 `URANUS_DEVELOPER_URL`과 `URANUS_PUBLIC_API_URL`은 개발자 포털에서만 씁니다.
 
+## 배포
+
+`main`에 병합하면 GitHub Actions가 두 앱의 이미지를 GHCR에 올립니다. Portainer에서는 Stacks → Add stack → Git Repository에서 이 저장소와 compose 파일을 지정하고 환경 변수를 입력합니다. 두 앱은 스택을 따로 만들며, 개발자 포털은 쓰지 않으면 만들지 않아도 됩니다.
+
+| 앱 | Compose path | 기본 포트 | 환경 변수 |
+|---|---|---|---|
+| 웹 | `compose.web.yaml` | 3030 (`WEB_PORT`) | `URANUS_API_URL` |
+| 개발자 포털 | `compose.developer.yaml` | 3031 (`DEVELOPER_PORT`) | `URANUS_API_URL`, `URANUS_DEVELOPER_URL`, `URANUS_PUBLIC_API_URL` |
+
+- `URANUS_API_URL`에는 도메인이 아니라 `http://서버의 내부 IP:3020`을 적습니다. 도메인을 적으면 아래 "접속한 주소"의 조건을 지키지 못할 수 있습니다.
+- Nginx Proxy Manager에서 도메인을 `http://서버의 내부 IP:3030`(포털은 3031)으로 연결하고 SSL 인증서를 발급합니다. 로그인 쿠키는 HTTPS에서만 저장됩니다.
+- 이 포트는 인터넷에 바로 열지 않습니다.
+- 업데이트할 때는 스택의 Pull and redeploy에서 Re-pull image and redeploy를 켭니다.
+
 ## 접속한 주소
 
 서버는 틀린 학교 코드를 접속한 주소마다 셉니다. 웹과 개발자 포털의 서버는 `X-Forwarded-For`를 `Uranus-School-Server`에 그대로 넘기므로, 운영할 때는 다음을 지켜야 합니다.
