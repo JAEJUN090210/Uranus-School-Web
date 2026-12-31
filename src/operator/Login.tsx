@@ -61,7 +61,6 @@ export function Login(props: LoginProps) {
       <ActionButton type="submit" variant="brandSolid" size="large" loading={pending}>
         로그인
       </ActionButton>
-      <p className="t4Regular muted">브라우저를 닫으면 로그아웃돼요.</p>
     </Entrance>
   );
 }

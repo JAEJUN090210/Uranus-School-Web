@@ -42,7 +42,6 @@ export function SchoolStep(props: {
           setEmpty(false);
           setCode(next.replace(/[^A-Za-z0-9]/g, "").toUpperCase());
         }}
-        description="이름이나 학번은 필요하지 않아요."
         error={
           empty
             ? "학교 코드를 입력해 주세요."
