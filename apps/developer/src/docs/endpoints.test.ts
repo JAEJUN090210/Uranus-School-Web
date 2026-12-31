@@ -1,6 +1,6 @@
+import { ALL_PERMISSIONS } from "@uranus/shared/apiKeys";
 import { expect, test } from "vitest";
 import { addressOf, ENDPOINTS, exampleOf, GROUPS, LANGUAGES, type Language } from "./endpoints";
-import { ALL_PERMISSIONS } from "./permissions";
 import samples from "./samples.json";
 
 const find = (id: string) => {

@@ -1,10 +1,11 @@
 "use client";
 
 import { ActionButton, Badge } from "@seed-design/react";
+import type { ApiKey } from "@uranus/shared/apiKeys";
 import { Notice } from "@uranus/shared/components/Notice";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { type ApiKey, type Issued, type Me, messageOf, useKeys, useMe } from "@/portal/data";
+import { type Issued, type Me, messageOf, useKeys, useMe } from "@/portal/data";
 import { Loading } from "@/portal/Loading";
 import { KeyDetail } from "./KeyDetail";
 import { KeyForm } from "./KeyForm";

@@ -1,0 +1,30 @@
+.purpose {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.views {
+  display: flex;
+  flex-direction: column;
+  gap: var(--seed-dimension-x2);
+}
+
+.views h3 {
+  margin: 0;
+}
+
+.views ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--seed-dimension-x3);
+  margin: 0;
+  padding: var(--seed-dimension-x4);
+  border-radius: var(--seed-radius-r3);
+  background: var(--seed-color-bg-layer-basement);
+  list-style: none;
+}
+
+.views li {
+  display: flex;
+  flex-direction: column;
+}

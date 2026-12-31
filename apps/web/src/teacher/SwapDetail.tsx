@@ -1,11 +1,11 @@
-import { ActionButton, Badge, Dialog, Portal, ResponsivePair } from "@seed-design/react";
+import { ActionButton, Badge } from "@seed-design/react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { request } from "@uranus/shared/api";
-import { FormField } from "@uranus/shared/components/FormField";
 import { Notice } from "@uranus/shared/components/Notice";
 import { useToast } from "@uranus/shared/components/Toast";
 import { messageOf } from "@uranus/shared/errors";
-import { type FormEvent, useState } from "react";
+import { useState } from "react";
+import { ReasonDialog } from "@/components/ReasonDialog";
 import { placeOf } from "@/shared/labels";
 import { useNow } from "@/shared/useNow";
 import styles from "./Changes.module.css";
@@ -190,7 +190,7 @@ export function SwapDetail(props: {
         </div>
       )}
       {asking && (
-        <NoteDialog
+        <ReasonDialog
           {...(ASKING[asking] as { title: string; text: string; confirm: string })}
           error={acting.error ? undoError(acting.error) : undefined}
           pending={acting.isPending}
@@ -210,67 +210,3 @@ const undoError = (error: unknown) =>
   (error as { code?: string }).code === "NOT_SWAPPABLE"
     ? "원래 시간에 새로 맡은 수업이 있어서 되돌릴 수 없어요."
     : messageOf(error);
-
-function NoteDialog(props: {
-  title: string;
-  text: string;
-  confirm: string;
-  error: string | undefined;
-  pending: boolean;
-  onConfirm: (note: string) => void;
-  onClose: () => void;
-}) {
-  const [note, setNote] = useState("");
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    if (!props.pending) props.onConfirm(note.trim());
-  };
-  return (
-    <Dialog.Root open onOpenChange={(open) => !open && !props.pending && props.onClose()}>
-      <Portal>
-        <Dialog.Positioner>
-          <Dialog.Backdrop />
-          <Dialog.Content asChild>
-            <form className={screen.dialog} onSubmit={submit} noValidate>
-              <Dialog.Header>
-                <Dialog.Title>{props.title}</Dialog.Title>
-                <Dialog.Description>{props.text}</Dialog.Description>
-              </Dialog.Header>
-              <Dialog.Body>
-                <FormField
-                  label="이유"
-                  maxLength={200}
-                  value={note}
-                  onValueChange={setNote}
-                  description="쓰지 않아도 돼요."
-                  error={props.error}
-                />
-              </Dialog.Body>
-              <Dialog.Footer>
-                <ResponsivePair gap="x2">
-                  <ActionButton
-                    type="button"
-                    variant="neutralWeak"
-                    size="medium"
-                    disabled={props.pending}
-                    onClick={props.onClose}
-                  >
-                    그만두기
-                  </ActionButton>
-                  <ActionButton
-                    type="submit"
-                    variant="neutralSolid"
-                    size="medium"
-                    loading={props.pending}
-                  >
-                    {props.confirm}
-                  </ActionButton>
-                </ResponsivePair>
-              </Dialog.Footer>
-            </form>
-          </Dialog.Content>
-        </Dialog.Positioner>
-      </Portal>
-    </Dialog.Root>
-  );
-}

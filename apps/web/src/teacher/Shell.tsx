@@ -2,6 +2,7 @@ import {
   IconArrowRightArrowLeftLine,
   IconBuilding2Line,
   IconCalendarLine,
+  IconKeyholeShieldLine,
   IconMegaphoneLine,
 } from "@karrotmarket/react-monochrome-icon";
 import { ActionButton } from "@seed-design/react";
@@ -11,13 +12,14 @@ import { useMe } from "./me";
 import styles from "./Shell.module.css";
 import { useGuard } from "./UnsavedGuard";
 
-export type Menu = "mine" | "school" | "swap" | "notice";
+export type Menu = "mine" | "school" | "swap" | "notice" | "api";
 
 const MENUS = {
   mine: ["내 시간표", IconCalendarLine],
   school: ["학교 시간표", IconBuilding2Line],
   swap: ["수업 교체", IconArrowRightArrowLeftLine],
   notice: ["공지", IconMegaphoneLine],
+  api: ["API 승인", IconKeyholeShieldLine],
 } as const;
 
 /** 메뉴와 화면으로 나눈 틀. 넓은 화면에서는 메뉴가 왼쪽에, 휴대폰에서는 아래에 있다. */

@@ -1,4 +1,4 @@
-import type { Permission } from "./permissions";
+import type { Permission } from "@uranus/shared/apiKeys";
 import samples from "./samples.json";
 
 export interface Param {

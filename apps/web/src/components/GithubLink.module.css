@@ -1,0 +1,4 @@
+.link {
+  color: var(--seed-color-fg-brand);
+  overflow-wrap: anywhere;
+}

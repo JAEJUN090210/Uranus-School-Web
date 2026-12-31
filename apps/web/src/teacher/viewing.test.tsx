@@ -86,7 +86,7 @@ function serve(respond: (url: URL) => unknown, me: Me = ME) {
     if (url.pathname === "/teacher/me") return me;
     if (url.pathname === "/teacher/directory") return directory;
     if (url.pathname === "/teacher/substitutions") return substitutions;
-    if (/\/(swaps|notices)$/.test(url.pathname)) return [];
+    if (/\/(swaps|notices|api-keys)$/.test(url.pathname)) return [];
     return respond(url);
   });
 }
@@ -228,13 +228,13 @@ test("관리자에게는 PC 앱에서 할 일을 알려주고, 교사로 연결�
   serve(() => weekFrom("2027-03-08"), admin);
   show();
   expect(await screen.findByText(/PC의 교사용 앱에서 할 수 있어요/)).toBeTruthy();
-  expect(menus()).toEqual(["학교 시간표", "수업 교체", "공지"]);
+  expect(menus()).toEqual(["학교 시간표", "수업 교체", "공지", "API 승인"]);
 
   cleanup();
   directory = DIRECTORY;
   show();
   expect(await screen.findByRole("button", { name: "내 시간표" })).toBeTruthy();
-  expect(menus()).toEqual(["내 시간표", "학교 시간표", "수업 교체", "공지"]);
+  expect(menus()).toEqual(["내 시간표", "학교 시간표", "수업 교체", "공지", "API 승인"]);
 });
 
 test("받은 시간표는 브라우저에 저장하지 않는다", async () => {

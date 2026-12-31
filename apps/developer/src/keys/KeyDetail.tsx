@@ -1,13 +1,11 @@
 import { ActionButton } from "@seed-design/react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { ALL_PERMISSIONS, type ApiKey, dayOf, permissionName } from "@uranus/shared/apiKeys";
 import { ConfirmDialog } from "@uranus/shared/components/ConfirmDialog";
 import { Notice } from "@uranus/shared/components/Notice";
 import { useToast } from "@uranus/shared/components/Toast";
 import { type FormEvent, useState } from "react";
-import { ALL_PERMISSIONS, permissionName } from "@/docs/permissions";
 import {
-  type ApiKey,
-  day,
   deleteKey,
   type Issued,
   KEYS,
@@ -40,7 +38,7 @@ export function KeyDetail(props: {
           <StatusBadge apiKey={apiKey} blocked={blocked} />
         </div>
         <p className="t4Regular muted">
-          {apiKey.school.name} · 끝자리 {apiKey.hint} · {day(apiKey.createdAt)}에 만듦
+          {apiKey.school.name} · 끝자리 {apiKey.hint} · {dayOf(apiKey.createdAt)}에 만듦
         </p>
         {apiKey.operatorStop && (
           <Notice tone="critical">

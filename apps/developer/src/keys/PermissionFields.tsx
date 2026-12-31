@@ -1,6 +1,11 @@
+import {
+  ALL_PERMISSIONS,
+  PERMISSIONS,
+  type Permission,
+  permissionName,
+} from "@uranus/shared/apiKeys";
 import { CheckField } from "@uranus/shared/components/CheckField";
 import { TextAreaField } from "@uranus/shared/components/TextAreaField";
-import { ALL_PERMISSIONS, PERMISSIONS, type Permission, permissionName } from "@/docs/permissions";
 import styles from "./Keys.module.css";
 
 export interface Wanted {

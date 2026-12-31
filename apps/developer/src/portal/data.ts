@@ -1,12 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { request } from "@uranus/shared/api";
+import type { ApiKey, Permission, Stop } from "@uranus/shared/apiKeys";
 import { isSessionExpired, messageOf as sharedMessageOf } from "@uranus/shared/errors";
-import type { Permission } from "@/docs/permissions";
-
-export interface Stop {
-  at: string;
-  reason: string | null;
-}
 
 export interface Me {
   id: string;
@@ -14,27 +9,6 @@ export interface Me {
   name: string;
   /** 운영자가 제한하지 않았으면 null이다. */
   block: Stop | null;
-}
-
-export interface ApiKey {
-  id: string;
-  name: string;
-  /** 키의 끝 네 글자. */
-  hint: string;
-  school: { id: string; name: string };
-  permissions: Permission[];
-  request: {
-    id: string;
-    permissions: Permission[];
-    purpose: string;
-    status: "PENDING" | "APPROVED" | "REJECTED";
-    reason: string | null;
-    createdAt: string;
-  } | null;
-  calls: { today: number; recent: number };
-  schoolStop: Stop | null;
-  operatorStop: Stop | null;
-  createdAt: string;
 }
 
 export interface Issued {
@@ -98,12 +72,4 @@ export const messageOf = (error: unknown) =>
     API_REQUEST_CLOSED: "그사이 학교에서 신청을 처리했어요.",
     DEVELOPER_BLOCKED: "운영자가 사용을 제한해서 할 수 없어요.",
     NOT_FOUND: "그사이 삭제된 키예요.",
-  });
-
-export const day = (time: string) =>
-  new Date(time).toLocaleDateString("ko-KR", {
-    timeZone: "Asia/Seoul",
-    year: "numeric",
-    month: "long",
-    day: "numeric",
   });
