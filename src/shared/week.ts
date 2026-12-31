@@ -164,19 +164,6 @@ export function emptyReason(day: Day): string | undefined {
   return undefined;
 }
 
-/** 지금 진행 중인 교시. 쉬는 시간이거나 오늘이 아니면 undefined이다. */
-export function periodNow(day: Day, now: Date): number | undefined {
-  if (day.date !== dateOf(now)) return undefined;
-  const time = now.toTimeString().slice(0, 8);
-  const index = day.periods.findIndex(
-    (period) => full(period.startsAt) <= time && time < full(period.endsAt),
-  );
-  return index < 0 ? undefined : index + 1;
-}
-
-/** 서버는 초가 0이면 09:00처럼 줄여 보낼 수 있다. */
-const full = (time: string) => (time.length === 5 ? `${time}:00` : time);
-
 /** 가장 늦게 끝나는 날의 교시 시각. */
 export const longestPeriods = (week: Week) =>
   week.days.reduce<Day["periods"]>(

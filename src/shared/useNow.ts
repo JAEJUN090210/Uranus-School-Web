@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-/** 오늘과 진행 중인 교시를 보여주기 위해 시각을 다시 읽는다. */
+/** 오늘과 지난 수업을 구분하기 위해 시각을 다시 읽는다. */
 export function useNow(): Date {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {

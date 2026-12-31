@@ -10,7 +10,6 @@ import {
   dateOf,
   emptyReason,
   type Lesson,
-  periodNow,
   textOf,
   type View,
   vacancies,
@@ -38,7 +37,6 @@ export function DayList(props: {
   if (!day) return null;
   const weekday = DAYS[week.days.indexOf(day)];
   const reason = emptyReason(day);
-  const current = periodNow(day, now);
   const vacant = vacancies(day, view);
   // 이어서 하는 수업은 첫 교시에 한 번만 적는다.
   const rows = day.periods.flatMap((times, index) => {
@@ -52,7 +50,6 @@ export function DayList(props: {
         length,
         lesson,
         time: `${times.startsAt.slice(0, 5)} ~ ${day.periods[index + length - 1]?.endsAt.slice(0, 5)}`,
-        active: current !== undefined && period <= current && current < period + length,
       },
     ];
   });
@@ -81,7 +78,7 @@ export function DayList(props: {
         <p className={`t5Regular muted ${styles.empty}`}>{reason}.</p>
       ) : (
         <ol className={styles.list}>
-          {rows.map(({ period, length, lesson, time, active }) => {
+          {rows.map(({ period, length, lesson, time }) => {
             const text = lesson && textOf(lesson, view);
             const change = lesson && changeOf(day, lesson, view);
             const mark = lesson && props.markOf?.(day, lesson);
@@ -89,7 +86,7 @@ export function DayList(props: {
             return (
               <li
                 key={period}
-                data-now={active ? "" : undefined}
+                data-changed={change && !mark?.tone ? "" : undefined}
                 data-target={mark?.tone}
                 data-picked={mark?.picked ? "" : undefined}
               >
@@ -116,7 +113,9 @@ export function DayList(props: {
                         {change && <ChangeBadge label={change.label} />}
                       </span>
                       <span className="t4Regular">{text.lines.join(" · ")}</span>
-                      {change?.note && <span className="t3Regular muted">{change.note}</span>}
+                      {change?.note && (
+                        <span className={`t3Bold ${styles.note}`}>{change.note}</span>
+                      )}
                       {mark?.note && <span className="t3Bold">{mark.note}</span>}
                     </>
                   ) : (
@@ -130,7 +129,6 @@ export function DayList(props: {
                     </>
                   )}
                 </span>
-                {active && <span className={`t3Bold ${styles.now}`}>지금</span>}
               </li>
             );
           })}

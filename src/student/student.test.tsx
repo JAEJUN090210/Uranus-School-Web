@@ -248,7 +248,7 @@ test("창이 좁으면 하루씩 보여주고 요일을 눌러 옮긴다", async
   await user.click(await button("나중에 고르기"));
   const table = await screen.findByRole("region", { name: "2학년 1반 시간표" });
   const first = (await within(table).findAllByRole("listitem"))[0];
-  expect(first?.textContent).toBe("1~2교시09:00 ~ 10:50국어이*연지금");
+  expect(first?.textContent).toBe("1~2교시09:00 ~ 10:50국어이*연");
   await user.click(within(table).getByRole("tab", { name: "화요일" }));
   expect(within(table).getAllByText("수업 없음")).toHaveLength(3);
 });
