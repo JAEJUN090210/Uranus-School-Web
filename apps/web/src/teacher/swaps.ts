@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { request } from "@uranus/shared/api";
-import { type Person, type Side, useDirectory, useLive } from "./data";
+import { type Person, type Side, useLive } from "./data";
 import { useIsAdmin } from "./me";
 
 /** 오늘부터 이만큼 안의 수업만 교체할 수 있다. */
@@ -70,14 +70,3 @@ export const useOptions = (blockId: string, date: string) => {
   const path = `/teacher/swaps/options?blockId=${blockId}&date=${date}`;
   return useQuery({ queryKey: [path], queryFn: () => request<Option[]>("GET", path) });
 };
-
-/** 내가 답해야 하는 요청의 수. 관리자는 승인할 요청도 센다. */
-export function useAwaiting(): number {
-  const teacherId = useDirectory().data?.teacherId;
-  const mine = useMySwaps().data ?? [];
-  const all = useAllSwaps().data ?? [];
-  return (
-    mine.filter((swap) => swap.status === "PEER_PENDING" && swap.peer.teacher.id === teacherId)
-      .length + all.filter((swap) => swap.status === "ADMIN_PENDING").length
-  );
-}

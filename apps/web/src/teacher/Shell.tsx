@@ -17,7 +17,7 @@ export type Menu = "mine" | "school" | "swap" | "notice" | "api";
 const MENUS = {
   mine: ["내 시간표", IconCalendarLine],
   school: ["학교 시간표", IconBuilding2Line],
-  swap: ["수업 교체", IconArrowRightArrowLeftLine],
+  swap: ["교체·신청", IconArrowRightArrowLeftLine],
   notice: ["공지", IconMegaphoneLine],
   api: ["API 승인", IconKeyholeShieldLine],
 } as const;

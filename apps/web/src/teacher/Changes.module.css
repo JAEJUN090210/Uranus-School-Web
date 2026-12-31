@@ -102,6 +102,37 @@
   outline-offset: 2px;
 }
 
+/* 종류와 학급은 짧아서 좁게 둔다. */
+.kinds th:first-child,
+.kinds th:nth-child(4) {
+  width: 72px;
+}
+
+.kind {
+  display: flex;
+  gap: var(--seed-dimension-x2);
+  align-items: center;
+}
+
+.range {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--seed-dimension-x3);
+}
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--seed-dimension-x4);
+}
+
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--seed-dimension-x2);
+  padding-bottom: var(--seed-dimension-x5);
+}
+
 @media (max-width: 760px) {
   .list li {
     grid-template-columns: minmax(0, 1fr);
