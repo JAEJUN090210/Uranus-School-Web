@@ -39,7 +39,7 @@ export interface Section {
   room: string | null;
   /** 그 날 실제로 수업하는 교사. */
   teachers: string[];
-  /** 보강이면 원래 담당 교사. 학생에게 이름을 숨기는 학교면 비어 있다. */
+  /** 대강이면 원래 담당 교사. 학생에게 이름을 숨기는 학교면 비어 있다. */
   originalTeachers?: string[] | null;
 }
 
@@ -48,7 +48,8 @@ export interface Week {
 }
 
 /** 누구의 시간표인지. 칸에 적는 내용이 달라진다. */
-export type View = "class" | "teacher" | "room";
+/** student는 학생이 보는 학급 시간표이다. 무엇이 어떻게 바뀌었는지는 교사에게만 자세히 보여준다. */
+export type View = "class" | "teacher" | "room" | "student";
 
 /** 이 컴퓨터의 날짜를 2027-03-08 형식으로 적는다. */
 export const dateOf = (date: Date) => date.toLocaleDateString("sv-SE");
@@ -83,12 +84,14 @@ export interface Text {
 /** 칸에 적을 내용. 학급 시간표에서 이동수업은 묶음 이름과 과목들을 적는다. */
 export function textOf(lesson: Lesson, view: View): Text {
   const subjects = unique(lesson.sections.map((section) => section.subject));
-  if (view === "class" && lesson.name) return { title: lesson.name, lines: [subjects] };
+  if ((view === "class" || view === "student") && lesson.name)
+    return { title: lesson.name, lines: [subjects] };
   const classes = lesson.classes.join(", ");
   const rooms = unique(lesson.sections.map((section) => section.room));
   const teachers = unique(lesson.sections.flatMap((section) => section.teachers));
   const lines = {
     class: [teachers, rooms],
+    student: [teachers, rooms],
     teacher: [classes, rooms],
     room: [classes, teachers],
   }[view];
@@ -111,7 +114,7 @@ function timeLabel({ date, period }: Time, from: string): string {
 }
 
 export interface Change {
-  label: "보강" | "교체" | "교체·보강";
+  label: "대강" | "교체" | "교체·대강";
   /** 바뀌기 전의 내용. 알려줄 것이 없으면 비어 있다. */
   note: string;
 }
@@ -119,6 +122,8 @@ export interface Change {
 /** 이 날만 바뀐 수업이면 무엇이 바뀌었는지. */
 export function changeOf(day: Day, lesson: Lesson, view: View): Change | undefined {
   const substituted = lesson.sections.filter((section) => section.originalTeachers);
+  if (!lesson.movedFrom && substituted.length === 0) return undefined;
+  if (view === "student") return { label: "교체", note: "" };
   const notes: string[] = [];
   if (lesson.movedFrom) {
     // 학급에서는 그 자리에 있던 수업이, 교사와 교실에서는 언제 하던 수업인지가 궁금하다.
@@ -135,9 +140,8 @@ export function changeOf(day: Day, lesson: Lesson, view: View): Change | undefin
     if (lesson.sections.length > 1) notes.push(unique(substituted.map((item) => item.subject)));
     else if (names) notes.push(`원래 ${names}`);
   }
-  if (!lesson.movedFrom && substituted.length === 0) return undefined;
   return {
-    label: !lesson.movedFrom ? "보강" : substituted.length > 0 ? "교체·보강" : "교체",
+    label: !lesson.movedFrom ? "대강" : substituted.length > 0 ? "교체·대강" : "교체",
     note: notes.join(", "),
   };
 }
@@ -151,9 +155,12 @@ export function vacancies(day: Day, view: View): { lesson: Lesson; title: string
       title: [textOf(lesson, view).title, view === "teacher" && lesson.classes.join(", ")]
         .filter(Boolean)
         .join(" "),
-      note: lesson.movedTo
-        ? `${timeLabel(lesson.movedTo, day.date)}로 옮김`
-        : `${unique(lesson.sections.flatMap((section) => section.teachers))} 보강`,
+      note:
+        view === "student"
+          ? "교체"
+          : lesson.movedTo
+            ? `${timeLabel(lesson.movedTo, day.date)}로 옮김`
+            : `${unique(lesson.sections.flatMap((section) => section.teachers))} 대강`,
     }));
 }
 

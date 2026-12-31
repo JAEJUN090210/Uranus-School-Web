@@ -165,9 +165,9 @@ export function TimetableScreen(props: {
           {mine &&
             !reason &&
             (narrow ? (
-              <DayList key={monday} week={mine} view="class" now={now} />
+              <DayList key={monday} week={mine} view="student" now={now} />
             ) : (
-              <WeekTable week={mine} view="class" now={now} />
+              <WeekTable week={mine} view="student" now={now} />
             ))}
         </section>
       </main>
@@ -199,7 +199,7 @@ export function TimetableScreen(props: {
       {mine && !reason && (
         <Paper paper="A4">
           <Sheet title={title} paper="A4" note={`${profile.school} · ${weekLabel(monday)}`}>
-            <WeekSheetTable sheet={sheetOf(mine, "class", title)} paper="A4" />
+            <WeekSheetTable sheet={sheetOf(mine, "student", title)} paper="A4" />
           </Sheet>
         </Paper>
       )}

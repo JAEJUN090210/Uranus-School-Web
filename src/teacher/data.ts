@@ -61,7 +61,7 @@ export const useWeek = (query: string | undefined, monday: string) =>
       : `/teacher/timetable?${query}${query === "" ? "" : "&"}date=${monday}`,
   );
 
-/** 로그인한 교사가 빠지거나 대신하는 그 주의 보강. */
+/** 로그인한 교사가 빠지거나 대신하는 그 주의 대강. */
 export const useMySubstitutions = (monday: string) =>
   useLive<Substitution[]>(`/teacher/substitutions?from=${monday}&to=${moveWeek(monday, 1)}`);
 

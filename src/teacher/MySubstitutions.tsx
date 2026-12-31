@@ -8,8 +8,8 @@ export function MySubstitutions({ monday }: { monday: string }) {
   const items = useMySubstitutions(monday).data ?? [];
   if (items.length === 0) return null;
   return (
-    <section className={`${screen.card} ${styles.fixed}`} aria-label="이번 주 보강">
-      <h2 className="t6Bold">보강</h2>
+    <section className={`${screen.card} ${styles.fixed}`} aria-label="이번 주 대강">
+      <h2 className="t6Bold">대강</h2>
       <ul className={styles.list}>
         {items.map((item) => (
           <li key={item.id}>
