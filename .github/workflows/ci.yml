@@ -30,3 +30,42 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+
+  image:
+    needs: web
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        include:
+          - app: web
+            port: 3030
+          - app: developer
+            port: 3031
+    env:
+      IMAGE: ghcr.io/jaejun090210/uranus-school-${{ matrix.app }}:latest
+      COMPOSE_FILE: compose.${{ matrix.app }}.yaml
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build --build-arg APP=${{ matrix.app }} -t "$IMAGE" .
+      - name: 운영 설정으로 실행해 확인
+        env:
+          URANUS_API_URL: http://localhost:3020
+          URANUS_DEVELOPER_URL: http://localhost:3031
+          URANUS_PUBLIC_API_URL: http://localhost:3020
+        run: |
+          docker compose up -d
+          if ! curl -fsS -o /dev/null --retry 10 --retry-delay 2 --retry-all-errors http://localhost:${{ matrix.port }}/; then
+            docker compose logs
+            exit 1
+          fi
+      - name: 이미지 올리기
+        if: github.event_name == 'push'
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGE"
