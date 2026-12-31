@@ -1,0 +1,200 @@
+.layout {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  max-width: 1360px;
+  margin: 0 auto;
+}
+
+.layout h1,
+.layout h2,
+.layout h3 {
+  margin: 0;
+}
+
+.layout code {
+  font-family: Consolas, Menlo, var(--font-sans), monospace;
+  font-size: 0.93em;
+  overflow-wrap: anywhere;
+}
+
+.contents {
+  position: sticky;
+  top: 60px;
+  display: flex;
+  flex-direction: column;
+  align-self: start;
+  max-height: calc(100dvh - 60px);
+  box-sizing: border-box;
+  padding: var(--seed-dimension-x8) var(--seed-dimension-x3) var(--seed-dimension-x8)
+    var(--seed-dimension-x6);
+  overflow-y: auto;
+}
+
+.contents > div {
+  display: flex;
+  flex-direction: column;
+  margin-top: var(--seed-dimension-x5);
+}
+
+.contents strong,
+.contents a {
+  padding: var(--seed-dimension-x1_5) var(--seed-dimension-x3);
+}
+
+.contents a {
+  border-radius: var(--seed-radius-r2);
+  color: var(--seed-color-fg-neutral);
+  text-decoration: none;
+}
+
+.contents a:hover {
+  background: var(--seed-color-bg-neutral-weak);
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--seed-dimension-x12);
+  min-width: 0;
+  padding: var(--seed-dimension-x10) var(--seed-dimension-x6) 96px;
+}
+
+/* 차례에서 고르면 위쪽 메뉴에 가리지 않게 한다. */
+.guide,
+.endpoint {
+  scroll-margin-top: 84px;
+}
+
+.guide {
+  display: flex;
+  flex-direction: column;
+  gap: var(--seed-dimension-x3);
+  max-width: 720px;
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+.scroll table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.scroll th,
+.scroll td {
+  padding: var(--seed-dimension-x2_5) var(--seed-dimension-x3) var(--seed-dimension-x2_5) 0;
+  border-bottom: 1px solid var(--seed-color-stroke-neutral-subtle);
+  text-align: left;
+  vertical-align: top;
+}
+
+.scroll th {
+  color: var(--seed-color-fg-neutral-muted);
+  font-weight: 500;
+}
+
+.scroll code {
+  white-space: nowrap;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--seed-dimension-x10);
+  padding-top: var(--seed-dimension-x10);
+  border-top: 1px solid var(--seed-color-stroke-neutral-subtle);
+}
+
+.groupTitle {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--seed-dimension-x2) var(--seed-dimension-x3);
+  align-items: center;
+}
+
+.endpoint {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--seed-dimension-x8);
+  align-items: start;
+}
+
+.text,
+.examples {
+  display: flex;
+  flex-direction: column;
+  gap: var(--seed-dimension-x3);
+  min-width: 0;
+}
+
+.path strong {
+  margin-right: var(--seed-dimension-x1);
+  color: var(--seed-color-fg-brand);
+  font-size: 13px;
+}
+
+.values {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+
+.values > div {
+  padding: var(--seed-dimension-x2_5) 0;
+  border-top: 1px solid var(--seed-color-stroke-neutral-subtle);
+}
+
+.values dd {
+  margin: 2px 0 0;
+  white-space: pre-line;
+  color: var(--seed-color-fg-neutral-muted);
+}
+
+.values dt span {
+  color: var(--seed-color-fg-critical);
+}
+
+.fields summary {
+  width: fit-content;
+  padding: var(--seed-dimension-x1) 0;
+  cursor: pointer;
+}
+
+.try {
+  width: fit-content;
+  color: var(--seed-color-fg-brand);
+}
+
+.contents a:focus-visible,
+.try:focus-visible,
+.fields summary:focus-visible {
+  outline: 2px solid var(--seed-color-stroke-focus-ring);
+  outline-offset: 2px;
+}
+
+@media (max-width: 1040px) {
+  .endpoint {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--seed-dimension-x5);
+  }
+}
+
+@media (max-width: 760px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .contents {
+    display: none;
+  }
+
+  .main {
+    padding: var(--seed-dimension-x8) var(--seed-dimension-x4) 72px;
+  }
+
+  .guide,
+  .endpoint {
+    scroll-margin-top: 108px;
+  }
+}

@@ -1,0 +1,235 @@
+.login {
+  display: flex;
+  flex-direction: column;
+  gap: var(--seed-dimension-x4);
+  box-sizing: border-box;
+  max-width: 400px;
+  margin: 0 auto;
+  padding: 120px var(--seed-dimension-x4) var(--seed-dimension-x10);
+}
+
+.login > :last-child {
+  margin-top: var(--seed-dimension-x4);
+}
+
+.page {
+  white-space: pre-line;
+  display: flex;
+  flex-direction: column;
+  gap: var(--seed-dimension-x5);
+  box-sizing: border-box;
+  min-height: calc(100dvh - 60px);
+  padding: var(--seed-dimension-x6);
+  background: var(--seed-color-bg-layer-basement);
+}
+
+.page > * {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.content {
+  display: grid;
+  grid-template-columns: 360px minmax(0, 1fr);
+  gap: var(--seed-dimension-x5);
+  align-items: start;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--seed-dimension-x4);
+  min-width: 0;
+  padding: var(--seed-dimension-x5);
+  border-radius: var(--seed-radius-r4);
+  background: var(--seed-color-bg-layer-default);
+}
+
+.card h2,
+.card h3 {
+  margin: 0;
+}
+
+.detail {
+  gap: var(--seed-dimension-x10);
+}
+
+.back {
+  display: none;
+}
+
+.title {
+  display: flex;
+  gap: var(--seed-dimension-x3);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.title h2 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.items,
+.chips {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px var(--seed-dimension-x2);
+  align-items: center;
+  width: 100%;
+  padding: var(--seed-dimension-x3);
+  border: 0;
+  border-radius: var(--seed-radius-r2_5);
+  color: inherit;
+  background: none;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.item > :first-child {
+  overflow-wrap: anywhere;
+}
+
+.item:hover {
+  background: var(--seed-color-bg-neutral-weak);
+}
+
+.item[aria-current="true"] {
+  background: var(--seed-color-bg-brand-weak);
+}
+
+.item:focus-visible {
+  outline: 2px solid var(--seed-color-stroke-focus-ring);
+  outline-offset: -2px;
+}
+
+.empty {
+  padding: var(--seed-dimension-x8) 0;
+  color: var(--seed-color-fg-neutral-muted);
+  text-align: center;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--seed-dimension-x3);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--seed-dimension-x2);
+}
+
+.chips li {
+  padding: var(--seed-dimension-x1_5) var(--seed-dimension-x3);
+  border-radius: var(--seed-radius-full);
+  background: var(--seed-color-bg-neutral-weak);
+}
+
+.request {
+  display: flex;
+  flex-direction: column;
+  gap: var(--seed-dimension-x1);
+  align-items: flex-start;
+  padding: var(--seed-dimension-x4);
+  border-radius: var(--seed-radius-r3);
+  background: var(--seed-color-bg-informative-weak);
+  overflow-wrap: anywhere;
+}
+
+.request button {
+  margin-top: var(--seed-dimension-x2);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--seed-dimension-x2);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--seed-dimension-x5);
+  max-width: 480px;
+}
+
+.permissions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--seed-dimension-x3);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.permissions legend {
+  margin-bottom: var(--seed-dimension-x3);
+  padding: 0;
+}
+
+/* 체크 상자의 이름과 설명을 맞춘다. */
+.permissions p {
+  padding-left: 28px;
+}
+
+.actions {
+  display: flex;
+  gap: var(--seed-dimension-x2);
+}
+
+.actions > :last-child {
+  flex: 1;
+}
+
+.dialog {
+  width: 480px;
+  max-width: calc(100vw - 32px);
+}
+
+.secret {
+  padding: var(--seed-dimension-x4);
+  border-radius: var(--seed-radius-r3);
+  background: var(--seed-color-bg-layer-basement);
+  font-family: Consolas, Menlo, var(--font-sans), monospace;
+  font-size: 15px;
+  line-height: 22px;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+/* 휴대폰처럼 좁으면 목록과 고른 키를 번갈아 보여준다. */
+@media (max-width: 760px) {
+  .page {
+    white-space: pre-line;
+    padding: var(--seed-dimension-x4);
+  }
+
+  .content {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .detail {
+    gap: var(--seed-dimension-x8);
+  }
+
+  .content[data-picked] > .list,
+  .content:not([data-picked]) > .detail {
+    display: none;
+  }
+
+  .back {
+    display: block;
+    margin: calc(var(--seed-dimension-x2) * -1);
+  }
+}

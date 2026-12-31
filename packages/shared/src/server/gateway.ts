@@ -13,13 +13,13 @@ import {
 
 const MAX_BODY = 64 * 1024;
 
-const problem = (status: number, code: string) => NextResponse.json({ code }, { status });
+export const problem = (status: number, code: string) => NextResponse.json({ code }, { status });
 
 /**
  * 다른 사이트가 로그인한 사람의 쿠키를 이용해 요청하지 못하게 한다. 다른 사이트의 화면은 이 헤더를 붙일 수 없다.
  * 쿠키의 SameSite=Strict와 함께 두 번 막는다.
  */
-const fromOurPage = (request: NextRequest) => request.headers.get("x-uranus") === "web";
+export const fromOurPage = (request: NextRequest) => request.headers.get("x-uranus") === "web";
 
 /** 본문이 없으면 undefined, 너무 크면 null이다. */
 async function readBody(request: NextRequest): Promise<string | undefined | null> {
@@ -29,10 +29,26 @@ async function readBody(request: NextRequest): Promise<string | undefined | null
   return body.length > MAX_BODY ? null : body || undefined;
 }
 
-const call = (path: string, method: string, body: string | undefined, access?: string) =>
+/**
+ * 접속한 주소도 넘긴다. 서버가 틀린 학교 코드를 사람마다 따로 센다.
+ * 주소는 앞에 있는 프록시가 적고, 프록시가 없으면 Next.js가 적는다.
+ */
+export function addressOf(request: NextRequest): Record<string, string> {
+  const address = request.headers.get("x-forwarded-for");
+  return address ? { "x-forwarded-for": address } : {};
+}
+
+const call = (
+  path: string,
+  method: string,
+  body: string | undefined,
+  access?: string,
+  headers: Record<string, string> = {},
+) =>
   fetch(apiUrl(path), {
     method,
     headers: {
+      ...headers,
       ...(body ? { "content-type": "application/json" } : {}),
       ...(access ? { authorization: `Bearer ${access}` } : {}),
     },
@@ -92,9 +108,11 @@ export async function logout(request: NextRequest, realm: Realm) {
   if (!fromOurPage(request)) return problem(403, "FORBIDDEN");
   const tokens = readTokens(request, realm);
   if (tokens) {
-    await call("/auth/logout", "POST", JSON.stringify({ refreshToken: tokens.refresh })).catch(
-      () => {},
-    );
+    await call(
+      `${realm.auth ?? "/auth"}/logout`,
+      "POST",
+      JSON.stringify({ refreshToken: tokens.refresh }),
+    ).catch(() => {});
   }
   const response = new NextResponse(null, { status: 204 });
   writeTokens(response, realm, undefined);
@@ -120,17 +138,18 @@ export async function forward(
     let renewed: Tokens | undefined;
     const renew = async () => {
       const { refresh, keep } = tokens as Tokens;
-      const next = await refreshTokens(refresh);
+      const next = await refreshTokens(refresh, realm.auth);
       renewed = next && { ...next, keep };
       tokens = renewed;
       return renewed;
     };
     if (!isFresh(tokens) && !(await renew())) return expired(realm);
-    let answer = await call(path, request.method, body, tokens.access);
+    const address = addressOf(request);
+    let answer = await call(path, request.method, body, tokens.access, address);
     // 웹 서버의 시계가 틀렸거나 서명 키가 바뀌었으면 남은 시간과 상관없이 거절될 수 있다.
     if (answer.status === 401 && !renewed) {
       if (!(await renew())) return expired(realm);
-      answer = await call(path, request.method, body, tokens.access);
+      answer = await call(path, request.method, body, tokens.access, address);
     }
     if (options.answersTokens && answer.ok) return keepTokens(answer, realm, tokens.keep);
     const response = await relay(answer);
