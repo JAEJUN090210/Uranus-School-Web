@@ -11,7 +11,6 @@ import {
   emptyReason,
   type Lesson,
   moveWeek,
-  periodNow,
   receivedAt,
   sheetOf,
   textOf,
@@ -118,14 +117,15 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-test("로그인하면 이번 주 본인 시간표와 지금 교시를 보여주고 다른 주로 옮긴다", async () => {
+test("로그인하면 이번 주 본인 시간표를 보여주고 다른 주로 옮긴다", async () => {
   serve((url) => weekFrom(url.searchParams.get("date") ?? "", { lessons: [lesson()] }));
   const user = show();
 
   const table = await screen.findByRole("region", { name: "이서연 선생님 시간표" });
-  expect(
-    await within(table).findByRole("article", { name: "월요일 1교시 국어, 1-1, 1-1 교실, 지금" }),
-  ).toBeTruthy();
+  const lessonCell = await within(table).findByRole("article", {
+    name: "월요일 1교시 국어, 1-1, 1-1 교실",
+  });
+  expect(lessonCell.hasAttribute("data-changed")).toBe(false);
   expect(within(table).getByText("오늘")).toBeTruthy();
   expect((screen.getByRole("button", { name: "이번 주" }) as HTMLButtonElement).disabled).toBe(
     true,
@@ -301,17 +301,6 @@ test("주말에는 다음 주를 보여주고 달이 바뀌는 주를 알맞게 
   expect(weekLabel("2027-03-29")).toBe("3월 29일 ~ 4월 2일");
 });
 
-test("쉬는 시간에는 지금 교시가 없다", () => {
-  const at = (time: string) => periodNow(day("2027-03-08"), new Date(`2027-03-08T${time}`));
-  expect(["08:59:59", "09:00:00", "09:50:00", "10:30:00"].map(at)).toEqual([
-    undefined,
-    1,
-    undefined,
-    2,
-  ]);
-  expect(periodNow(day("2027-03-09"), new Date("2027-03-08T09:10:00"))).toBeUndefined();
-});
-
 test("보는 대상에 맞는 내용을 적는다", () => {
   const moving = lesson({
     name: "선택 A",
@@ -391,11 +380,10 @@ test("그 날만 바뀐 수업과 옮겨 가서 빈 자리를 알려준다", asy
   );
   show();
   const table = await screen.findByRole("region", { name: "이서연 선생님 시간표" });
-  expect(
-    await within(table).findByRole("article", {
-      name: "월요일 1교시 과학, 1-1, 과학실, 교체, 9일 1교시에서 옮김, 지금",
-    }),
-  ).toBeTruthy();
+  const moved = await within(table).findByRole("article", {
+    name: "월요일 1교시 과학, 1-1, 과학실, 교체, 9일 1교시에서 옮김",
+  });
+  expect(moved.hasAttribute("data-changed"), "바뀐 수업은 눈에 띄게 한다").toBe(true);
   expect(within(table).getByText("이서연 보강")).toBeTruthy();
   expect(within(table).getByText("4월 2일 1교시로 옮김")).toBeTruthy();
   const mine = await screen.findByRole("region", { name: "이번 주 보강" });

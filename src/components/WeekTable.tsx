@@ -10,7 +10,6 @@ import {
   emptyReason,
   type Lesson,
   longestPeriods,
-  periodNow,
   textOf,
   type View,
   vacancies,
@@ -22,7 +21,7 @@ import own from "./WeekTable.module.css";
 /** 이 날만 바뀐 수업이라는 표시. */
 export function ChangeBadge({ label }: { label: string }) {
   return (
-    <Badge.Root variant="solid" size="medium" tone="neutral">
+    <Badge.Root variant="solid" size="medium" tone="neutral" className={own.badge}>
       <Badge.Label>{label}</Badge.Label>
     </Badge.Root>
   );
@@ -39,7 +38,7 @@ export interface Mark {
   action?: string;
 }
 
-/** 월요일부터 금요일까지의 표. 오늘과 진행 중인 교시를 표시한다. */
+/** 월요일부터 금요일까지의 표. 오늘과, 교체나 보강으로 바뀐 수업을 표시한다. */
 export function WeekTable(props: {
   week: Week;
   view: View;
@@ -88,7 +87,6 @@ export function WeekTable(props: {
               </p>
             );
           }
-          const current = periodNow(day, now);
           const vacant = vacancies(day, view);
           const filled = [...day.lessons, ...vacant.map(({ lesson }) => lesson)];
           return [
@@ -99,19 +97,14 @@ export function WeekTable(props: {
                 <div
                   key={`${day.date}-${period}`}
                   className={`${styles.empty} ${own.cell}`}
-                  data-now={period === current ? "" : undefined}
                   style={{ gridColumn: index + 2, gridRow: period + 1 }}
-                >
-                  {period === current && <span className="t2Bold">지금 · 수업 없음</span>}
-                </div>
+                />
               )),
             ...vacant.map(({ lesson, title, note }) => {
-              const active = current !== undefined && covers(lesson, current);
               return (
                 <div
                   key={`${day.date}-${lesson.id}-gone`}
                   className={`${styles.cell} ${own.cell} ${own.gone}`}
-                  data-now={active ? "" : undefined}
                   style={{
                     gridColumn: index + 2,
                     gridRow: `${lesson.period + 1} / span ${lesson.length}`,
@@ -120,7 +113,6 @@ export function WeekTable(props: {
                 >
                   <span className="t4Regular">{title}</span>
                   <span className="t3Regular">{note}</span>
-                  {active && <span className="t2Bold">지금 · 수업 없음</span>}
                 </div>
               );
             }),
@@ -128,14 +120,14 @@ export function WeekTable(props: {
               const change = changeOf(day, lesson, view);
               const { title, lines } = textOf(lesson, view);
               const mark = props.markOf?.(day, lesson);
-              const active = current !== undefined && covers(lesson, current);
               return (
                 <article
                   key={`${day.date}-${lesson.id}-${lesson.movedFrom?.date ?? ""}`}
                   className={`${styles.cell} ${own.cell}`}
                   data-target={mark?.tone}
+                  // 고르는 화면에서는 고를 수 있는지가 먼저이므로 표시만 붙인다.
+                  data-changed={change && !mark?.tone ? "" : undefined}
                   data-picked={mark?.picked ? "" : undefined}
-                  data-now={active ? "" : undefined}
                   style={{
                     gridColumn: index + 2,
                     gridRow: `${lesson.period + 1} / span ${lesson.length}`,
@@ -146,7 +138,6 @@ export function WeekTable(props: {
                     change?.label,
                     change?.note,
                     mark?.note,
-                    active && "지금",
                   ]
                     .filter(Boolean)
                     .join(", ")}
@@ -168,9 +159,9 @@ export function WeekTable(props: {
                     {change && <ChangeBadge label={change.label} />}
                   </div>
                   <span className="t3Regular">{lines.join(" · ")}</span>
-                  {(active || mark?.note || change?.note) && (
-                    <span className="t2Bold">
-                      {[active && "지금", mark?.note, change?.note].filter(Boolean).join(" · ")}
+                  {(mark?.note || change?.note) && (
+                    <span className={`t2Bold ${own.note}`}>
+                      {[mark?.note, change?.note].filter(Boolean).join(" · ")}
                     </span>
                   )}
                 </article>
