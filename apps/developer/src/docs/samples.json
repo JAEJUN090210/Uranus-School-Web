@@ -1,0 +1,450 @@
+{
+  "/school": {
+    "name": "한빛고등학교",
+    "classes": [
+      {
+        "grade": 1,
+        "number": 1
+      },
+      {
+        "grade": 1,
+        "number": 2
+      }
+    ]
+  },
+  "/timetable": {
+    "days": [
+      {
+        "date": "2027-01-04",
+        "inTerm": true,
+        "publishedAt": "2026-12-31T03:33:57.306366Z",
+        "periods": [
+          {
+            "startsAt": "09:00:00",
+            "endsAt": "09:50:00"
+          }
+        ],
+        "lessons": [
+          {
+            "id": "01a2ca29-508d-7556-b10f-2d6915fd46e9",
+            "lessonId": "01a2ca29-4ff7-7e37-9544-5cc93b5e7ff1",
+            "period": 1,
+            "length": 1,
+            "name": null,
+            "classes": ["1-1"],
+            "movedFrom": null,
+            "movedTo": null,
+            "makeup": false,
+            "closure": null,
+            "sections": [
+              {
+                "subjectId": "01a2ca29-4f51-79d4-bb1c-5b7bca4d3863",
+                "subject": "국어",
+                "shortName": "국어",
+                "room": "1-1 교실",
+                "teachers": ["박*훈"],
+                "originalTeachers": ["이*연"]
+              }
+            ]
+          }
+        ],
+        "removed": []
+      }
+    ]
+  },
+  "/notices": [
+    {
+      "id": "01a2ca29-5b5e-74b3-8d98-53f0f8855de8",
+      "title": "과학실 이용 안내",
+      "body": "실험 수업 날에는 실내화를 가져와 주세요.",
+      "author": "정*진",
+      "mine": false,
+      "wholeSchool": false,
+      "targets": [
+        {
+          "grade": 1,
+          "number": null
+        }
+      ],
+      "pinned": false,
+      "createdAt": "2026-12-31T03:33:57.718306Z",
+      "editedAt": null
+    }
+  ],
+  "/news": [
+    {
+      "id": "01a2ca29-da52-76f0-be51-ec7c97fda94b",
+      "kind": "SWAP_APPLIED",
+      "createdAt": "2026-12-31T03:34:30.193532Z",
+      "detail": {
+        "lesson": {
+          "date": "2027-01-06",
+          "period": 2,
+          "length": 1,
+          "classes": ["1-1"],
+          "name": "국어",
+          "teacher": null
+        },
+        "other": {
+          "date": "2027-01-07",
+          "period": 1,
+          "length": 1,
+          "classes": ["1-1"],
+          "name": "수학",
+          "teacher": null
+        },
+        "substitute": null,
+        "former": null,
+        "effectiveFrom": null,
+        "noticeId": null,
+        "title": null,
+        "closure": null
+      }
+    }
+  ],
+  "/directory": {
+    "teachers": [
+      {
+        "id": "01a2ca29-4fb2-7059-b9b1-cbf1e0e26dea",
+        "name": "김민수"
+      }
+    ],
+    "rooms": [
+      {
+        "id": "01a2ca29-4efd-74d9-9b72-269c9153e216",
+        "name": "1-1 교실"
+      }
+    ]
+  },
+  "/teachers/{id}/timetable": {
+    "days": [
+      {
+        "date": "2027-01-04",
+        "inTerm": true,
+        "publishedAt": "2026-12-31T03:33:57.306366Z",
+        "periods": [
+          {
+            "startsAt": "09:00:00",
+            "endsAt": "09:50:00"
+          }
+        ],
+        "lessons": [],
+        "removed": [
+          {
+            "id": "01a2ca29-508d-7556-b10f-2d6915fd46e9",
+            "lessonId": "01a2ca29-4ff7-7e37-9544-5cc93b5e7ff1",
+            "period": 1,
+            "length": 1,
+            "name": null,
+            "classes": ["1-1"],
+            "movedFrom": null,
+            "movedTo": null,
+            "makeup": false,
+            "closure": null,
+            "sections": [
+              {
+                "subjectId": "01a2ca29-4f51-79d4-bb1c-5b7bca4d3863",
+                "subject": "국어",
+                "shortName": "국어",
+                "room": "1-1 교실",
+                "teachers": ["박지훈"],
+                "originalTeachers": ["이서연"]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "/rooms/{id}/timetable": {
+    "days": [
+      {
+        "date": "2027-01-04",
+        "inTerm": true,
+        "publishedAt": "2026-12-31T03:33:57.306366Z",
+        "periods": [
+          {
+            "startsAt": "09:00:00",
+            "endsAt": "09:50:00"
+          }
+        ],
+        "lessons": [
+          {
+            "id": "01a2ca29-508d-7ba9-99e4-ee70285d456c",
+            "lessonId": "01a2ca29-5050-7f41-a111-a716bfa52ced",
+            "period": 2,
+            "length": 1,
+            "name": null,
+            "classes": ["1-1"],
+            "movedFrom": null,
+            "movedTo": null,
+            "makeup": false,
+            "closure": null,
+            "sections": [
+              {
+                "subjectId": "01a2ca29-4f70-738c-8bff-f04ce9ddc40d",
+                "subject": "과학",
+                "shortName": "과학",
+                "room": "과학실",
+                "teachers": ["김민수"],
+                "originalTeachers": null
+              }
+            ]
+          }
+        ],
+        "removed": []
+      }
+    ]
+  },
+  "/subjects": [
+    {
+      "id": "01a2ca29-4f70-738c-8bff-f04ce9ddc40d",
+      "name": "과학",
+      "shortName": "과학"
+    }
+  ],
+  "/rooms": [
+    {
+      "id": "01a2ca29-4efd-74d9-9b72-269c9153e216",
+      "name": "1-1 교실",
+      "type": "일반 교실"
+    }
+  ],
+  "/teachers": [
+    {
+      "id": "01a2ca29-4fb2-7059-b9b1-cbf1e0e26dea",
+      "name": "김민수",
+      "label": null,
+      "active": true,
+      "subjectIds": ["01a2ca29-4f70-738c-8bff-f04ce9ddc40d"]
+    }
+  ],
+  "/terms": [
+    {
+      "id": "01a2ca29-4e78-717f-bc5b-56aaf950dad8",
+      "schoolYear": 2026,
+      "semester": 2,
+      "startsOn": "2026-12-07",
+      "endsOn": "2027-03-05"
+    }
+  ],
+  "/terms/{id}/schedule": {
+    "periods": [
+      {
+        "startsAt": "09:00:00",
+        "endsAt": "09:50:00"
+      }
+    ],
+    "grades": [
+      {
+        "grade": 1,
+        "periodsByDay": [4, 4, 4, 4, 4]
+      }
+    ]
+  },
+  "/terms/{id}/classes": [
+    {
+      "id": "01a2ca29-4f28-7b14-9137-3829cd9bdb42",
+      "grade": 1,
+      "number": 1,
+      "homeRoomId": "01a2ca29-4efd-74d9-9b72-269c9153e216"
+    }
+  ],
+  "/terms/{id}/teacher-conditions": [
+    {
+      "teacherId": "01a2ca29-4f85-75b4-9529-46bb9f1edce5",
+      "maxDailyLessons": 4,
+      "maxConsecutiveLessons": null,
+      "unavailable": [
+        {
+          "day": 5,
+          "period": 4
+        }
+      ]
+    }
+  ],
+  "/terms/{id}/lessons": [
+    {
+      "id": "01a2ca29-4ff7-7e37-9544-5cc93b5e7ff1",
+      "name": null,
+      "classIds": ["01a2ca29-4f28-7b14-9137-3829cd9bdb42"],
+      "blocks": [1],
+      "sections": [
+        {
+          "id": "01a2ca29-4ffb-7c9d-aafe-51bc386d763a",
+          "subjectId": "01a2ca29-4f51-79d4-bb1c-5b7bca4d3863",
+          "roomId": null,
+          "teacherIds": ["01a2ca29-4f85-75b4-9529-46bb9f1edce5"]
+        }
+      ],
+      "fixedSlots": [
+        {
+          "block": 0,
+          "day": 1,
+          "period": 1
+        }
+      ]
+    }
+  ],
+  "/substitutions": [
+    {
+      "id": "01a2ca29-5ab1-7313-9bc6-e574a52feff7",
+      "blockId": "01a2ca29-508d-7556-b10f-2d6915fd46e9",
+      "date": "2027-01-04",
+      "period": 1,
+      "length": 1,
+      "classes": ["1-1"],
+      "lesson": "국어",
+      "teacher": {
+        "id": "01a2ca29-4f85-75b4-9529-46bb9f1edce5",
+        "name": "이서연"
+      },
+      "substitute": {
+        "id": "01a2ca29-4f9f-788f-bb1a-a4e4c2287432",
+        "name": "박지훈"
+      },
+      "reason": "출장"
+    }
+  ],
+  "/makeups": [
+    {
+      "id": "01a2ca29-5aee-709b-92cb-3d357a31de7b",
+      "date": "2027-01-05",
+      "period": 3,
+      "length": 1,
+      "schoolClass": "1-1",
+      "lesson": "국어",
+      "teacher": {
+        "id": "01a2ca29-4f85-75b4-9529-46bb9f1edce5",
+        "name": "이서연"
+      },
+      "room": null,
+      "reason": "진도 보충"
+    }
+  ],
+  "/swaps": [
+    {
+      "id": "01a2ca29-d9ff-78b0-927a-313f6a0f18ed",
+      "status": "APPLIED",
+      "requester": {
+        "teacher": {
+          "id": "01a2ca29-4f85-75b4-9529-46bb9f1edce5",
+          "name": "이서연"
+        },
+        "blockId": "01a2ca29-508d-7b36-a489-32e0ba697732",
+        "date": "2027-01-06",
+        "period": 2,
+        "length": 1,
+        "classes": ["1-1"],
+        "lesson": "국어"
+      },
+      "peer": {
+        "teacher": {
+          "id": "01a2ca29-4f9f-788f-bb1a-a4e4c2287432",
+          "name": "박지훈"
+        },
+        "blockId": "01a2ca29-508d-7b8a-8dd4-96dbc0dce013",
+        "date": "2027-01-07",
+        "period": 1,
+        "length": 1,
+        "classes": ["1-1"],
+        "lesson": "수학"
+      },
+      "reason": "연수",
+      "note": null,
+      "createdAt": "2026-12-31T03:34:30.107012Z",
+      "expiresAt": "2027-01-06T01:00:00Z"
+    }
+  ],
+  "/closures": [
+    {
+      "id": "01a2ca29-5b1e-760e-9f7b-4f74c4b5eac8",
+      "date": "2027-01-08",
+      "firstPeriod": null,
+      "lastPeriod": null,
+      "wholeSchool": true,
+      "targets": [],
+      "reason": "개교기념일"
+    }
+  ],
+  "/settings": {
+    "teacherNameVisibility": "MASKED",
+    "swapApproval": "PEER_AND_ADMIN",
+    "maxDailyLessons": 5,
+    "maxConsecutiveLessons": 3
+  },
+  "/terms/{id}/timetables": [
+    {
+      "id": "01a2ca29-507e-754c-a9fc-ca75f9ec6ac8",
+      "termId": "01a2ca29-4e78-717f-bc5b-56aaf950dad8",
+      "name": "1차",
+      "status": "DONE",
+      "minutes": 1,
+      "subjectSpread": "HIGH",
+      "teacherBalance": "MEDIUM",
+      "periodVariety": "LOW",
+      "hardPenalty": 0,
+      "softPenalty": 25,
+      "createdAt": "2026-12-31T03:33:54.934198Z",
+      "startedAt": "2026-12-31T03:33:55.958955Z",
+      "finishedAt": "2026-12-31T03:33:56.864877Z",
+      "effectiveFrom": "2026-12-07"
+    }
+  ],
+  "/timetables/{id}": {
+    "timetable": {
+      "id": "01a2ca29-507e-754c-a9fc-ca75f9ec6ac8",
+      "termId": "01a2ca29-4e78-717f-bc5b-56aaf950dad8",
+      "name": "1차",
+      "status": "DONE",
+      "minutes": 1,
+      "subjectSpread": "HIGH",
+      "teacherBalance": "MEDIUM",
+      "periodVariety": "LOW",
+      "hardPenalty": 0,
+      "softPenalty": 25,
+      "createdAt": "2026-12-31T03:33:54.934198Z",
+      "startedAt": "2026-12-31T03:33:55.958955Z",
+      "finishedAt": "2026-12-31T03:33:56.864877Z",
+      "effectiveFrom": "2026-12-07"
+    },
+    "lessons": [
+      {
+        "sourceLessonId": "01a2ca29-4ff7-7e37-9544-5cc93b5e7ff1",
+        "name": null,
+        "classIds": ["01a2ca29-4f28-7b14-9137-3829cd9bdb42"],
+        "sections": [
+          {
+            "subjectId": "01a2ca29-4f51-79d4-bb1c-5b7bca4d3863",
+            "roomId": "01a2ca29-4efd-74d9-9b72-269c9153e216",
+            "teacherIds": ["01a2ca29-4f85-75b4-9529-46bb9f1edce5"]
+          }
+        ],
+        "blocks": [
+          {
+            "id": "01a2ca29-508d-7556-b10f-2d6915fd46e9",
+            "length": 1,
+            "day": 1,
+            "period": 1,
+            "pinned": true,
+            "fixed": true
+          }
+        ]
+      }
+    ],
+    "violations": [],
+    "warnings": [
+      {
+        "type": "SUBJECT_ALWAYS_SAME_PERIOD",
+        "slot": null,
+        "blockIds": ["01a2ca29-508d-7b76-a1e2-3f520f59017d"],
+        "lessonIds": ["01a2ca29-502e-7f16-b736-0ac590008d12"],
+        "classId": null,
+        "teacherId": null,
+        "roomId": null,
+        "actual": null,
+        "limit": null
+      }
+    ]
+  }
+}

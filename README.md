@@ -13,7 +13,7 @@
 | 위치 | 내용 |
 |---|---|
 | `apps/web` | 학생, 교사, 운영자가 쓰는 웹 |
-| `apps/developer` | 개발자 포털. 따로 배포하며 아직 빈 화면만 있습니다. |
+| `apps/developer` | 개발자 포털. 따로 배포합니다. 아래 "개발자 포털" 참고 |
 | `packages/shared` | 두 앱이 함께 쓰는 코드 |
 
 `apps/web/src`는 다음과 같습니다.
@@ -57,10 +57,14 @@ pnpm dev:developer   # 개발자 포털
 | 환경 변수 | 설명 |
 |---|---|
 | `URANUS_API_URL` | `Uranus-School-Server`의 주소. 개발할 때는 `http://localhost:8080`이 기본이고, 운영할 때는 반드시 정해야 합니다. 브라우저에는 보내지 않습니다. |
+| `URANUS_DEVELOPER_URL` | 개발자 포털의 주소. GitHub에서 돌아올 주소를 만들 때 씁니다. 개발할 때는 `http://localhost:3001`이 기본이고, 운영할 때는 반드시 정해야 합니다. |
+| `URANUS_PUBLIC_API_URL` | 개발자 문서에 적을 API의 주소. 외부 프로그램이 인터넷에서 부를 수 있는 `Uranus-School-Server`의 주소입니다. 개발할 때는 `http://localhost:8080`이 기본이고, 운영할 때는 반드시 정해야 합니다. |
+
+`URANUS_DEVELOPER_URL`과 `URANUS_PUBLIC_API_URL`은 개발자 포털에서만 씁니다.
 
 ## 접속한 주소
 
-서버는 틀린 학교 코드를 접속한 주소마다 셉니다. 웹 서버는 `X-Forwarded-For`를 `Uranus-School-Server`에 그대로 넘기므로, 운영할 때는 다음을 지켜야 합니다.
+서버는 틀린 학교 코드를 접속한 주소마다 셉니다. 웹과 개발자 포털의 서버는 `X-Forwarded-For`를 `Uranus-School-Server`에 그대로 넘기므로, 운영할 때는 다음을 지켜야 합니다.
 
 - 웹 앞에 프록시를 두고, 프록시가 `X-Forwarded-For`에 접속한 주소를 덧붙이거나 새로 적게 합니다. 웹 서버를 인터넷에 바로 열면 접속한 사람이 이 헤더를 꾸며 주소를 속일 수 있습니다.
 - 웹 서버와 `Uranus-School-Server`는 사설망으로 연결합니다. 서버는 사설망에서 온 헤더만 믿습니다.
@@ -78,12 +82,29 @@ pnpm dev:developer   # 개발자 포털
 - `/api/teacher`는 웹에서 쓰는 주소만 서버에 넘깁니다. 화면을 추가하면 `apps/web/src/app/api/teacher/[...path]/route.ts`에도 주소를 추가해야 합니다.
 - 쓰던 내용이 있을 때 뒤로 가기를 누르면 먼저 묻습니다. Next.js보다 먼저 받아야 하므로 `apps/web/src/instrumentation-client.ts`에서 등록합니다.
 
+## 개발자 포털
+
+소개, API 문서, 시험해 보기는 누구나 보고, 내 키는 GitHub으로 로그인해야 합니다. `apps/developer/src`는 다음과 같습니다.
+
+| 위치 | 내용 |
+|---|---|
+| `docs` | 조회의 설명(`endpoints.ts`), 승인할 조회의 이름(`permissions.ts`), 응답 예(`samples.json`) |
+| `keys` | 키 목록, 만들기, 신청, 재발급, 삭제, 사용량 |
+| `try` | 시험해 보기 |
+| `portal` | 위쪽 메뉴와 여러 화면이 함께 쓰는 것 |
+| `server` | GitHub 로그인과 포털의 설정 |
+
+- **GitHub 로그인을 쓰려면** GitHub의 Settings → Developer settings → OAuth Apps에서 앱을 만들고, Authorization callback URL에 포털의 주소(개발할 때는 `http://localhost:3001`)를 적습니다. Client ID와 Client secret은 포털이 아니라 `Uranus-School-Server`의 `URANUS_GITHUB_CLIENT_ID`, `URANUS_GITHUB_CLIENT_SECRET`에 넣습니다.
+- 로그인을 시작할 때 `state`와 PKCE 값을 10분짜리 쿠키에 담고, 돌아왔을 때 맞는지 확인합니다.
+- 시험해 보기는 적은 키를 포털의 서버를 거쳐 `/api/open/v1`에 보냅니다. 키는 저장하거나 기록하지 않습니다. 실제로 부르므로 호출 수에 들어갑니다.
+- 서버에 조회를 추가하면 `endpoints.ts`와 `samples.json`에도 추가합니다. 응답 예는 실제 서버의 응답에서 배열을 하나씩만 남긴 것입니다.
+
 ## 로그인
 
 - 토큰은 `HttpOnly`, `SameSite=Strict`, `Secure` 쿠키에만 있고 브라우저의 코드는 읽을 수 없습니다. 브라우저는 웹 서버의 `/api`만 호출하고, 웹 서버가 토큰을 붙여 `Uranus-School-Server`에 넘깁니다(`packages/shared/src/server/gateway.ts`).
 - 다른 사이트가 보낸 요청을 막기 위해, 값을 바꾸는 요청에는 `x-uranus: web` 헤더가 있어야 합니다. `packages/shared/src/api.ts`의 `request`가 붙입니다.
 - 갱신 토큰은 한 번만 쓸 수 있습니다. 여러 요청이 함께 와도 갱신은 한 번만 하고, 예전 쿠키로 늦게 온 요청에도 1분 동안 같은 결과를 줍니다. 이 기록은 웹 서버의 메모리에 있으므로, 웹 서버를 여러 대 운영하려면 같은 브라우저의 요청을 같은 서버로 보내야 합니다.
-- 교사는 로그인 유지를 고르면 30일, 고르지 않으면 브라우저를 닫을 때까지 로그인합니다. 운영자는 늘 브라우저를 닫으면 끝납니다.
+- 교사는 로그인 유지를 고르면 30일, 고르지 않으면 브라우저를 닫을 때까지 로그인합니다. 운영자는 늘 브라우저를 닫으면 끝납니다. 개발자는 30일 동안 로그인합니다.
 
 ## 보안 헤더
 

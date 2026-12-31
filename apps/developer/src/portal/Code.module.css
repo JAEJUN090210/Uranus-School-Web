@@ -1,0 +1,40 @@
+.box {
+  position: relative;
+  min-width: 0;
+  margin: 0;
+}
+
+.code {
+  max-height: 420px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: var(--seed-dimension-x4);
+  overflow: auto;
+  border-radius: var(--seed-radius-r3);
+  color: var(--seed-color-fg-neutral);
+  background: var(--seed-color-bg-layer-basement);
+  font-family: Consolas, Menlo, var(--font-sans), monospace;
+  font-size: 13px;
+  line-height: 20px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.code:focus-visible {
+  outline: 2px solid var(--seed-color-stroke-focus-ring);
+}
+
+.code code {
+  font-family: inherit;
+}
+
+/* 복사 버튼이 글자를 가리지 않게 자리를 비운다. */
+.code:has(+ .copy) {
+  padding-right: 72px;
+}
+
+.copy {
+  position: absolute;
+  top: var(--seed-dimension-x2);
+  right: var(--seed-dimension-x2);
+}

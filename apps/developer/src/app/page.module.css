@@ -1,0 +1,131 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 72px;
+  box-sizing: border-box;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 72px var(--seed-dimension-x6);
+}
+
+.page h2,
+.page h3 {
+  margin: 0;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--seed-dimension-x10);
+  align-items: center;
+}
+
+.pitch {
+  display: flex;
+  flex-direction: column;
+  gap: var(--seed-dimension-x5);
+}
+
+.pitch p {
+  color: var(--seed-color-fg-neutral-muted);
+}
+
+.actions {
+  display: flex;
+  gap: var(--seed-dimension-x2);
+  margin-top: var(--seed-dimension-x3);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--seed-dimension-x6);
+}
+
+.views {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: var(--seed-dimension-x5);
+  align-items: start;
+}
+
+.views > div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--seed-dimension-x4);
+  box-sizing: border-box;
+  height: 100%;
+  padding: var(--seed-dimension-x6);
+  border-radius: var(--seed-radius-r4);
+  background: var(--seed-color-bg-layer-basement);
+}
+
+.views > div:first-child {
+  background: var(--seed-color-bg-brand-weak);
+}
+
+.views ul,
+.views dl,
+.steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.views ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--seed-dimension-x3);
+}
+
+.views dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--seed-dimension-x4) var(--seed-dimension-x6);
+}
+
+.views dd {
+  margin: 0;
+}
+
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--seed-dimension-x6);
+  counter-reset: step;
+}
+
+.steps li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--seed-dimension-x1);
+  counter-increment: step;
+}
+
+.steps li::before {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-bottom: var(--seed-dimension-x2);
+  border-radius: var(--seed-radius-full);
+  color: var(--seed-color-fg-brand-contrast);
+  background: var(--seed-color-bg-brand-weak);
+  font-weight: 700;
+  font-size: 14px;
+  content: counter(step);
+}
+
+@media (max-width: 760px) {
+  .page {
+    gap: 48px;
+    padding: 40px var(--seed-dimension-x4);
+  }
+
+  .hero,
+  .views,
+  .views dl,
+  .steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

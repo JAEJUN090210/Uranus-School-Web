@@ -17,6 +17,8 @@ export interface Realm {
   cookie: string;
   /** 쿠키를 보내는 주소. */
   path: string;
+  /** 서버에서 토큰을 갱신하고 로그아웃하는 주소. 없으면 학교와 운영자 계정의 /auth이다. */
+  auth?: string;
   /** 로그인 유지를 고르면 유지하는 시간(초). 없으면 늘 브라우저를 닫을 때 끝난다. */
   maxAge?: number;
 }
@@ -77,18 +79,18 @@ const refreshing = new Map<string, Promise<Tokens | undefined>>();
 const KEEP = 60 * 1000;
 
 /** 로그인이 끝났으면 undefined이다. 서버에 연결할 수 없으면 예외를 던지고 로그인은 그대로 둔다. */
-export function refreshTokens(refresh: string): Promise<Tokens | undefined> {
+export function refreshTokens(refresh: string, auth = "/auth"): Promise<Tokens | undefined> {
   const running = refreshing.get(refresh);
   if (running) return running;
-  const result = requestTokens(refresh);
+  const result = requestTokens(refresh, auth);
   refreshing.set(refresh, result);
   const forget = () => refreshing.delete(refresh);
   result.then(() => setTimeout(forget, KEEP).unref(), forget);
   return result;
 }
 
-async function requestTokens(refresh: string): Promise<Tokens | undefined> {
-  const response = await fetch(apiUrl("/auth/refresh"), {
+async function requestTokens(refresh: string, auth: string): Promise<Tokens | undefined> {
+  const response = await fetch(apiUrl(`${auth}/refresh`), {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ refreshToken: refresh }),

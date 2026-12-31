@@ -3,6 +3,8 @@ import "@uranus/shared/design/base.css";
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import type { ReactNode } from "react";
+import { Header } from "@/portal/Header";
+import { Providers } from "@/portal/Providers";
 
 export const metadata: Metadata = {
   title: { default: "Uranus School 개발자", template: "%s · Uranus School 개발자" },
@@ -16,7 +18,12 @@ export default async function Layout({ children }: { children: ReactNode }) {
   await headers();
   return (
     <html lang="ko" data-theme="light" data-seed-color-mode="light-only">
-      <body>{children}</body>
+      <body>
+        <Providers>
+          <Header />
+          {children}
+        </Providers>
+      </body>
     </html>
   );
 }
