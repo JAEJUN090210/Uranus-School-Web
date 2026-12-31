@@ -29,8 +29,12 @@ export function WeekView(props: {
   empty?: ReactNode;
   /** 제목 아래에 적을 안내. */
   guide?: string;
+  /** 이 날이 속한 주부터 보여준다. 지난 주이거나 없으면 이번 주이다. */
+  start?: string;
   /** 표의 수업을 누를 수 있게 한다. */
   markOf?: ComponentProps<typeof WeekTable>["markOf"];
+  /** 표의 빈칸을 누를 수 있게 한다. */
+  emptyMarkOf?: ComponentProps<typeof WeekTable>["emptyMarkOf"];
   /** 주 이름 옆에 적을 안내. */
   hint?: string;
   /** 표 아래에 그 주에 맞춰 보여줄 내용. */
@@ -40,7 +44,10 @@ export function WeekView(props: {
   const me = useMe();
   const narrow = useNarrow();
   const now = useNow();
-  const [picked, setPicked] = useState<string>();
+  const [picked, setPicked] = useState(() => {
+    const start = props.start && currentMonday(new Date(`${props.start}T00:00`));
+    return start && start > currentMonday(new Date()) ? start : undefined;
+  });
   const thisWeek = currentMonday(now);
   // 고르지 않았으면 날짜가 바뀔 때 저절로 다음 주로 넘어간다.
   const monday = picked ?? thisWeek;
@@ -133,10 +140,18 @@ export function WeekView(props: {
                     week={week.data}
                     view={view}
                     now={now}
+                    start={props.start}
                     markOf={props.markOf}
+                    emptyMarkOf={props.emptyMarkOf}
                   />
                 ) : (
-                  <WeekTable week={week.data} view={view} now={now} markOf={props.markOf} />
+                  <WeekTable
+                    week={week.data}
+                    view={view}
+                    now={now}
+                    markOf={props.markOf}
+                    emptyMarkOf={props.emptyMarkOf}
+                  />
                 ))}
             </>
           )}

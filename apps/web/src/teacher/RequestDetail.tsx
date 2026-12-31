@@ -6,11 +6,11 @@ import { useToast } from "@uranus/shared/components/Toast";
 import { messageOf } from "@uranus/shared/errors";
 import { useState } from "react";
 import { ReasonDialog } from "@/components/ReasonDialog";
-import { placeOf } from "@/shared/labels";
 import { useNow } from "@/shared/useNow";
 import styles from "./Changes.module.css";
+import type { Item } from "./requests";
 import screen from "./Screen.module.css";
-import { isPending, type Status, type Swap } from "./swaps";
+import { isPending, type Status } from "./swaps";
 
 const STATUS: Record<
   Status,
@@ -45,7 +45,7 @@ const ASKING: Partial<Record<Action, { title: string; text: string; confirm: str
   },
   return: {
     title: "요청을 반려할까요?",
-    text: "두 선생님이 이유를 볼 수 있어요.",
+    text: "요청과 관련된 선생님이 이유를 볼 수 있어요.",
     confirm: "반려하기",
   },
   cancellation: {
@@ -63,25 +63,25 @@ const DONE: Partial<Record<Action, string>> = {
 };
 
 /** 요청 하나의 내용과 지금 할 수 있는 일. */
-export function SwapDetail(props: {
-  swap: Swap;
+export function RequestDetail(props: {
+  item: Item;
   teacherId: string | null | undefined;
   admin: boolean;
 }) {
-  const { swap, teacherId, admin } = props;
+  const { item, teacherId, admin } = props;
   const now = useNow();
   const toast = useToast();
   const queries = useQueryClient();
   const [asking, setAsking] = useState<Action>();
-  const received = swap.peer.teacher.id === teacherId;
-  const sent = swap.requester.teacher.id === teacherId;
+  const received = item.peer?.id === teacherId;
+  const sent = item.requester.id === teacherId;
 
   const acting = useMutation({
     mutationFn: ({ action, note }: { action: Action; note?: string }) => {
       const admin = ["approval", "return", "cancellation"].includes(action);
-      return request<Swap>(
+      return request<{ status: Status }>(
         "POST",
-        `/teacher${admin ? "/admin" : ""}/swaps/${swap.id}/${action}`,
+        `/teacher${admin ? "/admin" : ""}/${item.path}/${item.id}/${action}`,
         ASKING[action] ? { note: note ?? "" } : undefined,
       );
     },
@@ -91,11 +91,14 @@ export function SwapDetail(props: {
       if (DONE[action]) return toast(DONE[action]);
       // 수락하거나 승인했는데 그사이 시간표가 바뀌었으면 서버가 취소한다.
       if (saved.status === "CANCELLED") {
-        return toast("그사이 시간표가 바뀌어서 교체하지 못했어요", "critical");
+        return toast(
+          `그사이 시간표가 바뀌어서 ${item.kind === "교체" ? "교체하지" : "반영하지"} 못했어요`,
+          "critical",
+        );
       }
       toast(
         saved.status === "APPLIED"
-          ? "교체를 시간표에 반영했어요"
+          ? `${item.kind}${item.kind === "교체" ? "를" : "을"} 시간표에 반영했어요`
           : "수락했어요. 관리자가 승인하면 시간표에 반영돼요",
       );
     },
@@ -108,49 +111,52 @@ export function SwapDetail(props: {
   };
 
   const [secondary, primary]: [[Action, string]?, [Action, string]?] =
-    received && swap.status === "PEER_PENDING"
+    received && item.status === "PEER_PENDING"
       ? [
           ["rejection", "거절하기"],
           ["acceptance", "수락하기"],
         ]
-      : admin && swap.status === "ADMIN_PENDING"
+      : admin && item.status === "ADMIN_PENDING"
         ? [
             ["return", "반려하기"],
             ["approval", "승인하기"],
           ]
-        : sent && isPending(swap)
+        : sent && isPending(item)
           ? [["withdrawal", "요청 취소"]]
-          : admin && swap.status === "APPLIED" && new Date(swap.expiresAt) > now
+          : admin &&
+              item.kind === "교체" &&
+              item.status === "APPLIED" &&
+              new Date(item.expiresAt) > now
             ? [["cancellation", "교체 되돌리기"]]
             : [];
   // 요청한 관리자가 직접 승인할 수도, 취소할 수도 있다.
-  const withdrawable = primary && sent && isPending(swap);
+  const withdrawable = primary && sent && isPending(item);
 
   return (
     <>
       <div className={styles.heading}>
-        <h2 className="t6Bold">교체 내용</h2>
-        <StatusBadge status={swap.status} />
+        <h2 className="t6Bold">{item.kind} 내용</h2>
+        <StatusBadge status={item.status} />
       </div>
       <dl className={`t4Regular ${styles.details}`}>
-        {[swap.requester, swap.peer].map((side, index) => (
-          <div key={side.blockId} className={styles.pair}>
-            <dt>{index === 0 ? "요청한 교사" : "상대 교사"}</dt>
+        {item.details.map(({ label, lines }) => (
+          <div key={label} className={styles.pair}>
+            <dt>{label}</dt>
             <dd>
-              {side.teacher.name} · {side.classes.join(", ")} {side.lesson}
-              <br />
-              {placeOf(side)} → {placeOf(index === 0 ? swap.peer : swap.requester)}
+              {lines.map((line) => (
+                <div key={line}>{line}</div>
+              ))}
             </dd>
           </div>
         ))}
         <div className={styles.pair}>
           <dt>사유</dt>
-          <dd>{swap.reason}</dd>
+          <dd>{item.reason}</dd>
         </div>
-        {swap.note && (
+        {item.note && (
           <div className={styles.pair}>
-            <dt>{swap.status === "CANCELLED" ? "취소한 이유" : "이유"}</dt>
-            <dd>{swap.note}</dd>
+            <dt>{item.status === "CANCELLED" ? "취소한 이유" : "이유"}</dt>
+            <dd>{item.note}</dd>
           </div>
         )}
       </dl>

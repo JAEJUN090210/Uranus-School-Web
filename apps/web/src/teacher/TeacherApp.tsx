@@ -10,14 +10,14 @@ import { Login } from "./Login";
 import { MyTimetable } from "./MyTimetable";
 import { type Me, MeContext, useIsAdmin } from "./me";
 import { NoticeScreen } from "./NoticeScreen";
+import { Requests } from "./RequestList";
 import { useUnreadNotices } from "./readNotices";
+import { useAwaiting } from "./requests";
 import { SchoolTimetable } from "./SchoolTimetable";
 import { type Menu, Shell } from "./Shell";
-import { Swaps } from "./SwapList";
-import { useAwaiting } from "./swaps";
 import { UnsavedGuard } from "./UnsavedGuard";
 
-/** 교사와 학교 관리자의 화면. 시간표와 공지를 보고, 공지를 쓰고, 수업을 교체한다. */
+/** 교사와 학교 관리자의 화면. 시간표와 공지를 보고, 공지를 쓰고, 교체와 대강, 보강을 신청한다. */
 export const TeacherApp = () => (
   <Account<Me> base="/teacher" login={(props) => <Login {...props} />}>
     {(me, leave) => (
@@ -58,7 +58,7 @@ function Teacher({ onLogout }: { onLogout: () => void }) {
     >
       {menu === "mine" && <MyTimetable />}
       {menu === "school" && <SchoolTimetable />}
-      {menu === "swap" && <Swaps />}
+      {menu === "swap" && <Requests />}
       {menu === "notice" && <NoticeScreen />}
       {menu === "api" && <ApiKeys />}
     </Shell>

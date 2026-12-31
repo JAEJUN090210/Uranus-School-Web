@@ -11,6 +11,7 @@ import {
   dateOf,
   emptyReason,
   type Lesson,
+  longestPeriods,
   textOf,
   type View,
   vacancies,
@@ -27,6 +28,8 @@ export function DayList(props: {
   /** 처음에 보여줄 날. 없으면 이번 주는 오늘, 다른 주는 월요일이다. */
   start?: string;
   markOf?: (day: Day, lesson: Lesson) => Mark | undefined;
+  /** 수업이 없는 교시에 더할 표시. 이것이 있으면 그 날 수업이 모두 끝난 뒤의 교시도 보여준다. */
+  emptyMarkOf?: (day: Day, period: number, startsAt: string) => Mark | undefined;
 }) {
   const { week, view, now } = props;
   const today = dateOf(now);
@@ -41,7 +44,8 @@ export function DayList(props: {
   const empty = reason ? `${reason}.` : closedDay(day, view);
   const vacant = vacancies(day, view);
   // 이어서 하는 수업은 첫 교시에 한 번만 적는다.
-  const rows = day.periods.flatMap((times, index) => {
+  const periods = props.emptyMarkOf ? longestPeriods(week) : day.periods;
+  const rows = periods.flatMap((times, index) => {
     const period = index + 1;
     const lesson = day.lessons.find((item) => covers(item, period));
     if (lesson && lesson.period !== period) return [];
@@ -51,7 +55,8 @@ export function DayList(props: {
         period,
         length,
         lesson,
-        time: `${times.startsAt.slice(0, 5)} ~ ${day.periods[index + length - 1]?.endsAt.slice(0, 5)}`,
+        time: `${times.startsAt.slice(0, 5)} ~ ${periods[index + length - 1]?.endsAt.slice(0, 5)}`,
+        startsAt: times.startsAt,
       },
     ];
   });
@@ -80,11 +85,15 @@ export function DayList(props: {
         <p className={`t5Regular muted ${styles.empty}`}>{empty}</p>
       ) : (
         <ol className={styles.list}>
-          {rows.map(({ period, length, lesson, time }) => {
+          {rows.map(({ period, length, lesson, time, startsAt }) => {
             const text = lesson && textOf(lesson, view);
             const change = lesson && changeOf(day, lesson, view);
-            const mark = lesson && props.markOf?.(day, lesson);
             const gone = vacant.find((item) => covers(item.lesson, period));
+            const mark = lesson
+              ? props.markOf?.(day, lesson)
+              : gone
+                ? undefined
+                : props.emptyMarkOf?.(day, period, startsAt);
             return (
               <li
                 key={period}
@@ -96,7 +105,9 @@ export function DayList(props: {
                   <button
                     type="button"
                     className={styles.pick}
-                    aria-label={`${weekday}요일 ${period}교시 ${text?.title} ${mark.action}`}
+                    aria-label={[`${weekday}요일 ${period}교시`, text?.title, mark.action]
+                      .filter(Boolean)
+                      .join(" ")}
                     aria-pressed={mark.picked}
                     onClick={mark.onPick}
                   />
@@ -118,7 +129,6 @@ export function DayList(props: {
                       {change?.note && (
                         <span className={`t3Bold ${styles.note}`}>{change.note}</span>
                       )}
-                      {mark?.note && <span className="t3Bold">{mark.note}</span>}
                     </>
                   ) : (
                     <>
@@ -126,6 +136,7 @@ export function DayList(props: {
                       {gone && <GoneText vacancy={gone} />}
                     </>
                   )}
+                  {mark?.note && <span className="t3Bold">{mark.note}</span>}
                 </span>
               </li>
             );

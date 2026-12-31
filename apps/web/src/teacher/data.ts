@@ -1,6 +1,6 @@
 import { request } from "@uranus/shared/api";
 import { useSavedQuery } from "@/shared/useSavedQuery";
-import { moveWeek, type Week } from "@/shared/week";
+import { addDays, type Week } from "@/shared/week";
 
 export interface Directory {
   /** 로그인한 사람의 교사 자료. 수업을 맡지 않은 관리자면 null이다. */
@@ -8,6 +8,8 @@ export interface Directory {
   classes: { grade: number; number: number }[];
   teachers: { id: string; name: string }[];
   rooms: { id: string; name: string }[];
+  /** 보강을 신청할 때 고를 과목. */
+  subjects: { id: string; name: string }[];
 }
 
 export interface Person {
@@ -26,6 +28,19 @@ export interface Substitution {
   lesson: string;
   teacher: Person;
   substitute: Person;
+  reason: string | null;
+}
+
+/** 정한 날짜의 빈 시간에 한 번 더 하는 수업. */
+export interface Makeup {
+  id: string;
+  date: string;
+  period: number;
+  length: number;
+  schoolClass: string;
+  lesson: string;
+  teacher: Person;
+  room: string | null;
   reason: string | null;
 }
 
@@ -63,7 +78,11 @@ export const useWeek = (query: string | undefined, monday: string) =>
 
 /** 로그인한 교사가 빠지거나 대신하는 그 주의 대강. */
 export const useMySubstitutions = (monday: string) =>
-  useLive<Substitution[]>(`/teacher/substitutions?from=${monday}&to=${moveWeek(monday, 1)}`);
+  useLive<Substitution[]>(`/teacher/substitutions?from=${monday}&to=${addDays(monday, 4)}`);
+
+/** 로그인한 교사가 그 주에 하는 보강. */
+export const useMyMakeups = (monday: string) =>
+  useLive<Makeup[]>(`/teacher/makeups?from=${monday}&to=${addDays(monday, 4)}`);
 
 export const isPast = (date: string, startsAt: string, now: Date) =>
   new Date(`${date}T${startsAt || "00:00"}`) <= now;
