@@ -242,6 +242,7 @@ function whyNot(at: Day, item: Lesson, mine: Lesson, now: Date): string {
   if (isPast(at.date, at.periods[item.period - 1]?.startsAt.slice(0, 5) ?? "", now)) {
     return "지난 수업";
   }
+  if (item.makeup) return "교체할 수 없어요";
   if (item.classes.length > 1 || item.sections.length > 1) return "이동수업";
   const teachers = item.sections.flatMap((section) => section.originalTeachers ?? section.teachers);
   if (teachers.length > 1) return "교사가 여러 명";

@@ -119,8 +119,10 @@ let calls: [string, unknown][];
 let answer: (action: string) => Swap;
 let requestAnswer: (action: string, kind: ChangeRequest["kind"]) => ChangeRequest;
 
+let classWeek: Lesson[];
 beforeEach(() => {
   localStorage.clear();
+  classWeek = CLASS_WEEK;
   window.history.replaceState(null, "", "/teacher");
   signedInAs = "TEACHER";
   narrow = false;
@@ -183,7 +185,7 @@ beforeEach(() => {
     if (path === "/teacher/admin/swaps") return every;
     if (path.startsWith("/teacher/timetable")) {
       const monday = new URL(path, "http://s").searchParams.get("date") ?? MONDAY;
-      return weekOf(path.includes("grade=") ? CLASS_WEEK : CLASS_WEEK.slice(0, 1), monday);
+      return weekOf(path.includes("grade=") ? classWeek : CLASS_WEEK.slice(0, 1), monday);
     }
     return [];
   });
@@ -205,6 +207,16 @@ const openList = async (role?: Me["role"]) => {
   await user.click(await screen.findByRole("button", { name: /^교체·신청/ }));
   return user;
 };
+
+test("보강 수업은 바꿀 수 없다고 알려준다", async () => {
+  classWeek = [...CLASS_WEEK.slice(0, 2), lesson("수", "박지훈", { makeup: true })];
+  const user = show();
+  await user.click(await screen.findByRole("button", { name: "월요일 2교시 월과목 바꾸기" }));
+  options = [];
+  await user.click(await screen.findByRole("button", { name: "다른 선생님과 교체" }));
+  const row = await screen.findByRole("article", { name: /^수요일 2교시 수과목/ });
+  expect(row.getAttribute("aria-label")).toMatch(/보강, 교체할 수 없어요$/);
+});
 
 test("내 수업을 누르고 바꿀 수업을 골라 요청한다", async () => {
   const user = show();
