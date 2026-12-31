@@ -38,7 +38,7 @@ export interface Mark {
   action?: string;
 }
 
-/** 월요일부터 금요일까지의 표. 오늘과, 교체나 보강으로 바뀐 수업을 표시한다. */
+/** 월요일부터 금요일까지의 표. 오늘과, 교체나 대강으로 바뀐 수업을 표시한다. */
 export function WeekTable(props: {
   week: Week;
   view: View;

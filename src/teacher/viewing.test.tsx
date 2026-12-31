@@ -72,7 +72,7 @@ const weekFrom = (monday: string, first: Partial<Day> = {}): { days: Day[] } => 
   }),
 });
 
-/** 그 주의 내 보강. */
+/** 그 주의 내 대강. */
 let substitutions: unknown[] = [];
 
 let sent: string[];
@@ -384,13 +384,13 @@ test("그 날만 바뀐 수업과 옮겨 가서 빈 자리를 알려준다", asy
     name: "월요일 1교시 과학, 1-1, 과학실, 교체, 9일 1교시에서 옮김",
   });
   expect(moved.hasAttribute("data-changed"), "바뀐 수업은 눈에 띄게 한다").toBe(true);
-  expect(within(table).getByText("이서연 보강")).toBeTruthy();
+  expect(within(table).getByText("이서연 대강")).toBeTruthy();
   expect(within(table).getByText("4월 2일 1교시로 옮김")).toBeTruthy();
-  const mine = await screen.findByRole("region", { name: "이번 주 보강" });
+  const mine = await screen.findByRole("region", { name: "이번 주 대강" });
   expect(mine.textContent).toContain("3월 8일 월 2교시1-1 국어이서연 → 김민수출장");
 });
 
-test("학급 시간표에는 그 자리에 원래 있던 수업을, 보강에는 원래 교사를 적는다", () => {
+test("학급 시간표에는 그 자리에 원래 있던 수업을, 대강에는 원래 교사를 적는다", () => {
   const moved = changed({ movedFrom: { date: "2027-03-09", period: 1 } });
   const today = day("2027-03-08", {
     lessons: [moved],
@@ -400,15 +400,18 @@ test("학급 시간표에는 그 자리에 원래 있던 수업을, 보강에는
   expect(vacancies(today, "class"), "다른 수업이 있는 자리").toEqual([]);
   expect(changeOf(today, lesson(), "class")).toBeUndefined();
   expect(changeOf(today, changed({}, ["이서연"]), "class")).toEqual({
-    label: "보강",
+    label: "대강",
     note: "원래 이서연",
   });
   expect(changeOf(today, changed({}, []), "class"), "이름을 숨기는 학교").toEqual({
-    label: "보강",
+    label: "대강",
     note: "",
   });
   const both = changed({ movedFrom: { date: "2027-03-09", period: 1 } }, ["박지훈"]);
-  expect(changeOf(today, both, "class")?.label).toBe("교체·보강");
+  expect(changeOf(today, both, "class")?.label).toBe("교체·대강");
+  // 학생에게는 모두 교체라고만 알린다.
+  expect(changeOf(today, moved, "student")).toEqual({ label: "교체", note: "" });
+  expect(changeOf(today, both, "student")).toEqual({ label: "교체", note: "" });
 });
 
 test("바뀐 내용을 종이에도 적고, 하지 않는 수업은 여러 교시여도 한 칸으로 둔다", () => {
@@ -418,7 +421,7 @@ test("바뀐 내용을 종이에도 적고, 하지 않는 수업은 여러 교�
   });
   const rows = sheetOf(week, "class", "시간표").rows.map((row) => row.days[0]);
   expect(rows).toEqual([
-    { span: 1, lessons: [{ title: "과학", lines: ["김민수 · 과학실", "보강 · 원래 이서연"] }] },
+    { span: 1, lessons: [{ title: "과학", lines: ["김민수 · 과학실", "대강 · 원래 이서연"] }] },
     { span: 2, lessons: [{ title: "", lines: ["국어", "10일 2교시로 옮김"] }] },
     null,
   ]);

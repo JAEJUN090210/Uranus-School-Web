@@ -76,7 +76,7 @@ export function SchoolTimetable() {
   return (
     <WeekView
       heading="학교 시간표"
-      guide={admin ? "시간표 편성, 보강, 학교 설정은 PC의 교사용 앱에서 할 수 있어요." : undefined}
+      guide={admin ? "시간표 편성, 대강, 학교 설정은 PC의 교사용 앱에서 할 수 있어요." : undefined}
       name={option && nameOf(view, option.label)}
       view={view}
       query={option && queryOf(view, option.value)}

@@ -4,7 +4,7 @@ import { TEACHER } from "@/server/session";
 
 type Context = { params: Promise<{ path: string[] }> };
 
-/** 웹에서 쓰는 것만 넘긴다. 관리자의 편성, 보강, 설정은 PC 앱에서만 한다. */
+/** 웹에서 쓰는 것만 넘긴다. 관리자의 편성, 대강, 설정은 PC 앱에서만 한다. */
 const OWN = /^(timetable|directory|substitutions|swaps(\/.+)?|notices(\/[^/]+)?)$/;
 const ADMIN = /^admin\/(swaps(\/.+)?|notices\/[^/]+\/pin)$/;
 
