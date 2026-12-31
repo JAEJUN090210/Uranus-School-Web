@@ -1,16 +1,13 @@
 import { ActionButton } from "@seed-design/react";
 import { useState } from "react";
 import { request } from "@/api";
+import type { LoginProps } from "@/components/Account";
 import { Entrance } from "@/components/Entrance";
 import { FormField } from "@/components/FormField";
 import { Notice } from "@/components/Notice";
 import { messageOf } from "@/errors";
 
-export function Login(props: {
-  /** 로그아웃된 이유처럼 화면을 열 때 보여줄 안내. */
-  notice?: string;
-  onLogin: () => void;
-}) {
+export function Login(props: LoginProps) {
   const [loginId, setLoginId] = useState("");
   const [password, setPassword] = useState("");
   const [pending, setPending] = useState(false);

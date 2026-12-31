@@ -1,0 +1,146 @@
+.layout {
+  display: grid;
+  grid-template: "brand main" auto "menus main" 1fr "account main" auto / 216px minmax(0, 1fr);
+  height: 100dvh;
+}
+
+.brand {
+  display: flex;
+  grid-area: brand;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: var(--seed-dimension-x6) var(--seed-dimension-x6) var(--seed-dimension-x5);
+}
+
+.menus {
+  display: flex;
+  grid-area: menus;
+  flex-direction: column;
+  gap: var(--seed-dimension-x1);
+  padding: 0 var(--seed-dimension-x3);
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px var(--seed-dimension-x3);
+  border: 0;
+  border-radius: var(--seed-radius-r2_5);
+  color: var(--seed-color-fg-neutral-muted);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.item[aria-current="page"] {
+  color: var(--seed-color-fg-brand-contrast);
+  background: var(--seed-color-bg-brand-weak);
+}
+
+.item:focus-visible {
+  outline: 2px solid var(--seed-color-stroke-focus-ring);
+  outline-offset: 2px;
+}
+
+.count {
+  min-width: 20px;
+  box-sizing: border-box;
+  padding: 0 var(--seed-dimension-x1_5);
+  border-radius: var(--seed-radius-full);
+  color: var(--seed-color-bg-layer-default);
+  background: var(--seed-color-bg-neutral-inverted);
+  text-align: center;
+}
+
+/* 휴대폰의 아래 메뉴에서만 쓴다. */
+.icon {
+  display: none;
+}
+
+.account {
+  display: flex;
+  grid-area: account;
+  gap: var(--seed-dimension-x2);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--seed-dimension-x4) var(--seed-dimension-x6);
+}
+
+.account > span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.main {
+  display: flex;
+  grid-area: main;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* 좁은 화면에서는 메뉴를 엄지가 닿는 아래에 늘 보여준다. */
+@media (max-width: 760px) {
+  .layout {
+    grid-template: "brand account" auto "main main" minmax(0, 1fr) "menus menus" auto / minmax(
+        0,
+        1fr
+      ) auto;
+  }
+
+  .brand {
+    padding: var(--seed-dimension-x3) var(--seed-dimension-x4);
+  }
+
+  .account {
+    padding: var(--seed-dimension-x3) var(--seed-dimension-x4);
+    text-align: right;
+  }
+
+  .main {
+    overflow-y: auto;
+  }
+
+  .menus {
+    flex-direction: row;
+    gap: 0;
+    padding: var(--seed-dimension-x1) var(--seed-dimension-x2);
+    border-top: 1px solid var(--seed-color-stroke-neutral-subtle);
+    background: var(--seed-color-bg-layer-default);
+  }
+
+  .item {
+    position: relative;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    justify-content: center;
+    padding: var(--seed-dimension-x1_5) 0;
+    font-size: 12px;
+    line-height: 16px;
+  }
+
+  .item[aria-current="page"] {
+    background: none;
+  }
+
+  .icon {
+    display: block;
+    width: 22px;
+    height: 22px;
+  }
+
+  .count {
+    position: absolute;
+    top: 0;
+    left: calc(50% + 4px);
+  }
+
+  /* 알림이 아래 메뉴를 가리지 않게 올린다. */
+  body:has(.layout) :global(.seed-snackbar-region) {
+    bottom: 60px;
+  }
+}

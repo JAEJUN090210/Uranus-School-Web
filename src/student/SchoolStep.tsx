@@ -1,5 +1,6 @@
 import { ActionButton } from "@seed-design/react";
 import { useMutation } from "@tanstack/react-query";
+import Link from "next/link";
 import { useState } from "react";
 import { Entrance } from "@/components/Entrance";
 import { FormField } from "@/components/FormField";
@@ -28,6 +29,7 @@ export function SchoolStep(props: {
       title="우리 학교 시간표"
       description="선생님께 받은 학교 코드를 입력해 주세요."
       onSubmit={submit}
+      corner={<Link href="/teacher">교사 로그인</Link>}
     >
       <FormField
         label="학교 코드"

@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useSearchParams } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
 import { ToastProvider } from "@/components/Toast";
+import { navigate } from "@/shared/navigate";
 import type { School } from "./api";
 import { ChoiceStep } from "./ChoiceStep";
 import { ClassStep } from "./ClassStep";
@@ -15,19 +16,8 @@ import { TimetableScreen } from "./TimetableScreen";
 
 type View = "school" | "class" | "choices" | "notices";
 
-/**
- * 보던 화면을 주소에 적어 뒤로 가기로 돌아올 수 있게 한다.
- * 서버에 다시 묻지 않으므로 연결이 끊겨도 옮겨 다닐 수 있다.
- */
-function go(view?: View, options: { notice?: string; replace?: boolean } = {}) {
-  const query = new URLSearchParams({
-    ...(view && { view }),
-    ...(options.notice && { notice: options.notice }),
-  }).toString();
-  const url = query ? `/?${query}` : "/";
-  if (options.replace) window.history.replaceState(null, "", url);
-  else window.history.pushState(null, "", url);
-}
+const go = (view?: View, options: { notice?: string; replace?: boolean } = {}) =>
+  navigate("/", { view, notice: options.notice }, options);
 
 const never = () => () => {};
 

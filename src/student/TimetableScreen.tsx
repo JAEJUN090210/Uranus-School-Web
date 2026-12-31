@@ -1,6 +1,7 @@
 import { ActionButton } from "@seed-design/react";
 import { useMemo, useState } from "react";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { DayList } from "@/components/DayList";
 import { Disconnected } from "@/components/Disconnected";
 import { Notice } from "@/components/Notice";
 import { Paper, printPaper } from "@/components/Paper";
@@ -21,7 +22,6 @@ import {
 import { isCodeRejected, messageOf, type School } from "./api";
 import { ChangeDialog } from "./ChangeDialog";
 import { applyChoices, checkChoices, type Group, groupsOf } from "./choices";
-import { DayList } from "./DayList";
 import { useNotices, useReadMarks, useWeek } from "./data";
 import { className, type Profile } from "./profile";
 import styles from "./TimetableScreen.module.css";
@@ -165,7 +165,7 @@ export function TimetableScreen(props: {
           {mine &&
             !reason &&
             (narrow ? (
-              <DayList key={monday} week={mine} now={now} />
+              <DayList key={monday} week={mine} view="class" now={now} />
             ) : (
               <WeekTable week={mine} view="class" now={now} />
             ))}

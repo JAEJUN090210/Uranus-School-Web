@@ -6,24 +6,24 @@ const CHECK_EVERY = 5 * 60 * 1000;
 
 /**
  * 저장해 둔 내용을 먼저 보여주고, 화면으로 돌아올 때와 5분마다 바뀌었는지 확인한다.
- * 받을 때마다 다시 저장하므로 연결이 끊겨도 마지막 내용을 볼 수 있다.
+ * 받을 때마다 다시 저장하므로 연결이 끊겨도 마지막 내용을 볼 수 있다. store가 없으면 열려 있는 동안만 기억한다.
  */
 export function useSavedQuery<T>(options: {
   /** 저장할 때 쓰는 이름. undefined이면 아직 불러올 것이 없다. */
   name: string | undefined;
-  store: Pick<ReturnType<typeof savedStore>, "load" | "save">;
+  store?: Pick<ReturnType<typeof savedStore>, "load" | "save">;
   fetch: () => Promise<T>;
   enabled?: boolean;
   /** 다시 물어도 소용없는 오류인지. 그러면 저절로 확인하지 않는다. */
   isFinal?: (error: unknown) => boolean;
 }) {
   const { name, store, fetch, enabled = true, isFinal } = options;
-  const last = useMemo(() => (name ? store.load<T>(name) : undefined), [name, store]);
+  const last = useMemo(() => (name ? store?.load<T>(name) : undefined), [name, store]);
   return useQuery({
     queryKey: [name],
     queryFn: async () => {
       const data = await fetch();
-      store.save(name as string, data);
+      store?.save(name as string, data);
       return data;
     },
     enabled: enabled && name !== undefined,

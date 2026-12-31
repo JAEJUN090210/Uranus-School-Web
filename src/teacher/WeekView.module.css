@@ -1,0 +1,43 @@
+.buttons {
+  display: flex;
+  gap: var(--seed-dimension-x2);
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--seed-dimension-x3) var(--seed-dimension-x5);
+  align-items: center;
+}
+
+.week {
+  display: flex;
+  gap: var(--seed-dimension-x3);
+  align-items: baseline;
+}
+
+/* 표 아래에 내용이 더 있으면 표를 줄이지 않고 전체를 스크롤한다. */
+.scroll {
+  overflow-y: auto;
+}
+
+.scroll > section {
+  flex-shrink: 0;
+  max-height: none;
+}
+
+.hint {
+  margin-left: auto;
+}
+
+@media (max-width: 760px) {
+  .week {
+    flex-wrap: wrap;
+    gap: 0 var(--seed-dimension-x3);
+  }
+
+  .hint {
+    width: 100%;
+    margin-left: 0;
+  }
+}

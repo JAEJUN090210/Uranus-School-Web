@@ -1,32 +1,45 @@
+"use client";
+
 import { ChipTabs } from "@seed-design/react";
 import { useState } from "react";
-import { ChangeBadge } from "@/components/WeekTable";
 import { DAYS } from "@/shared/days";
 import {
   changeOf,
   covers,
+  type Day,
   dateOf,
   emptyReason,
+  type Lesson,
   periodNow,
   textOf,
+  type View,
   vacancies,
   type Week,
 } from "@/shared/week";
 import styles from "./DayList.module.css";
+import { ChangeBadge, type Mark } from "./WeekTable";
 
 /** 하루의 수업을 위에서 아래로 보여준다. 요일을 눌러 옮긴다. */
-export function DayList({ week, now }: { week: Week; now: Date }) {
+export function DayList(props: {
+  week: Week;
+  view: View;
+  now: Date;
+  /** 처음에 보여줄 날. 없으면 이번 주는 오늘, 다른 주는 월요일이다. */
+  start?: string;
+  markOf?: (day: Day, lesson: Lesson) => Mark | undefined;
+}) {
+  const { week, view, now } = props;
   const today = dateOf(now);
-  const [picked, setPicked] = useState<string>();
-  // 이번 주면 오늘부터, 다른 주면 월요일부터 보여준다.
+  const [picked, setPicked] = useState(props.start);
   const day =
     week.days.find((item) => item.date === picked) ??
     week.days.find((item) => item.date === today) ??
     week.days[0];
   if (!day) return null;
+  const weekday = DAYS[week.days.indexOf(day)];
   const reason = emptyReason(day);
   const current = periodNow(day, now);
-  const vacant = vacancies(day, "class");
+  const vacant = vacancies(day, view);
   // 이어서 하는 수업은 첫 교시에 한 번만 적는다.
   const rows = day.periods.flatMap((times, index) => {
     const period = index + 1;
@@ -69,11 +82,26 @@ export function DayList({ week, now }: { week: Week; now: Date }) {
       ) : (
         <ol className={styles.list}>
           {rows.map(({ period, length, lesson, time, active }) => {
-            const text = lesson && textOf(lesson, "class");
-            const change = lesson && changeOf(day, lesson, "class");
+            const text = lesson && textOf(lesson, view);
+            const change = lesson && changeOf(day, lesson, view);
+            const mark = lesson && props.markOf?.(day, lesson);
             const gone = vacant.find((item) => covers(item.lesson, period));
             return (
-              <li key={period} data-now={active ? "" : undefined}>
+              <li
+                key={period}
+                data-now={active ? "" : undefined}
+                data-target={mark?.tone}
+                data-picked={mark?.picked ? "" : undefined}
+              >
+                {mark?.onPick && (
+                  <button
+                    type="button"
+                    className={styles.pick}
+                    aria-label={`${weekday}요일 ${period}교시 ${text?.title} ${mark.action}`}
+                    aria-pressed={mark.picked}
+                    onClick={mark.onPick}
+                  />
+                )}
                 <span className={styles.time}>
                   <strong className="t4Bold">
                     {length > 1 ? `${period}~${period + length - 1}` : period}교시
@@ -89,6 +117,7 @@ export function DayList({ week, now }: { week: Week; now: Date }) {
                       </span>
                       <span className="t4Regular">{text.lines.join(" · ")}</span>
                       {change?.note && <span className="t3Regular muted">{change.note}</span>}
+                      {mark?.note && <span className="t3Bold">{mark.note}</span>}
                     </>
                   ) : (
                     <>

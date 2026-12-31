@@ -13,6 +13,11 @@ const MESSAGES: Record<string, string> = {
   SCHOOL_CODE_NOT_FOUND: "없는 학교 코드예요. 선생님께 받은 코드를 다시 확인해 주세요.",
   TOO_MANY_ATTEMPTS: "학교 코드를 여러 번 틀려서 잠시 막혔어요. 5분 뒤에 다시 해 주세요.",
   NOT_FOUND: "그사이 삭제된 자료예요. 목록을 다시 확인해 주세요.",
+  NOT_SWAPPABLE: "그사이 시간표가 바뀌어서 교체할 수 없어요. 다시 확인해 주세요.",
+  SWAP_CLOSED: "이미 처리됐거나 기한이 지난 요청이에요.",
+  LESSON_STARTED: "이미 시작한 수업이라 바꿀 수 없어요.",
+  PIN_LIMIT: "공지는 3개까지 고정할 수 있어요. 다른 공지의 고정을 먼저 풀어 주세요.",
+  NO_TERM: "아직 학기가 없어서 공지를 쓸 수 없어요. 학교 관리자에게 알려 주세요.",
   FORBIDDEN: "이 일을 할 권한이 없어요.",
 };
 

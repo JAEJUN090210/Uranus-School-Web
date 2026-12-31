@@ -10,11 +10,13 @@ interface Props {
   title: string;
   description: string;
   onSubmit: () => void;
+  /** 오른쪽 위에 놓을 다른 화면의 링크. */
+  corner?: ReactNode;
   children: ReactNode;
 }
 
 /** 로그인 전에 보는 화면의 틀. 왼쪽 그림은 시간표에서 수업을 옮기는 모습이다. */
-export function Entrance({ title, description, onSubmit, children }: Props) {
+export function Entrance({ title, description, onSubmit, corner, children }: Props) {
   const submit = (event: FormEvent) => {
     event.preventDefault();
     onSubmit();
@@ -39,6 +41,7 @@ export function Entrance({ title, description, onSubmit, children }: Props) {
         </div>
       </div>
       <main className={styles.main}>
+        {corner && <div className={`t4Medium ${styles.corner}`}>{corner}</div>}
         <form className={styles.form} onSubmit={submit} noValidate>
           <header className={styles.header}>
             <strong className={`t7Bold ${styles.brand}`}>Uranus School</strong>
